@@ -1,0 +1,7 @@
+dispatch_day,corridor_rdc,distance,mode,planned_trucks,primary_carrier,purpose
+Monday,RDC-BLR (Bengaluru),840 km,FTL (32-ft MXL),2 trucks,TCI Apex Cargo,South Peak Anchor
+Tuesday,RDC-HYD (Hyderabad),560 km,FTL (32-ft MXL),2 trucks,VRL Surface Express,Mid-Week Core
+Wednesday,RDC-AMD (Ahmedabad),660 km,FTL (32-ft MXL),2 trucks,VRL Surface Express,West Corridor
+Thursday,RDC-BLR (Bengaluru),840 km,FTL (32-ft MXL),2 trucks,TCI Apex Cargo,Weekend Retail Repl.
+Friday,RDC-HYD (Hyderabad),560 km,FTL (32-ft MXL),1-2 trucks,Deccan Freight Lines,Flex Consolidation
+Saturday,RDC-AMD (Ahmedabad),660 km,FTL (32-ft MXL),1 truck + overflow,Gati Rapid Linehaul,Top-Up & Reverse Backhaul

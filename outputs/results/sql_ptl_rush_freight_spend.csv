@@ -1,0 +1,7 @@
+rdc_id,rdc_city,mode,shipments,total_cases,avg_cube_util_pct,base_freight_inr,rush_surcharge_inr,total_freight_inr,freight_per_case_inr,rush_shipment_pct,share_of_total_rush_pct
+RDC-AMD,Ahmedabad,FTL,239,33679,78.95,7833056.0,168491.0,8001547.0,237.58,11.72,17.55
+RDC-AMD,Ahmedabad,PTL,163,9024,54.64,910427.0,127785.0,1038212.0,115.05,51.53,13.31
+RDC-BLR,Bengaluru,FTL,295,42573,78.72,11899998.0,151363.0,12051361.0,283.08,7.12,15.77
+RDC-BLR,Bengaluru,PTL,242,13982,53.6,1769097.0,243150.0,2012247.0,143.92,50.41,25.33
+RDC-HYD,Hyderabad,FTL,300,43057,79.28,8532720.0,127471.0,8660191.0,201.13,8.33,13.28
+RDC-HYD,Hyderabad,PTL,201,10760,55.61,927471.0,141533.0,1069004.0,99.35,56.22,14.75

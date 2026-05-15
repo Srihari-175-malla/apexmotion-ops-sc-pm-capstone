@@ -1,0 +1,11 @@
+risk_id,risk_title,category,probability_1_5,impact_1_5,risk_score,severity_band,trigger_indicator,mitigation_plan,owner_role,status
+RSK-01,Racking steel lead-time slip from vendor,Supply/Vendor,4,4,16,Critical,PO dispatch delayed > 5 days past Wk 3,Lock secondary Pune fabricator; expedite partial Zone-A bays first,SC Manager,Active
+RSK-02,Production downtime overrun during SMED retrofit,Operations,4,5,20,Critical,Weekend install exceeds 16 hr window,Dry-run clamp swaps on idle shift; keep old mandrel hot-swappable,Maint Lead,Active
+RSK-03,Night-shift operator resistance to SPC/barcode SOP,Change Mgmt,3,4,12,High,Scan compliance < 85% in Wk 9,"Supervisor Gemba coaching, visual Tamil/Marathi/Hindi SOPs, recognition",Ops Manager,Open
+RSK-04,Copper wire tension cassette machining tolerance miss,Technical,3,4,12,High,Trial run wire breaks > 2 per 100 coils,CMM inspection before install; +0.02mm spare bushing set,IE Manager,Active
+RSK-05,Temporary FG stock dip during ABC racking relocation,Logistics,3,4,12,High,A-SKU dock stock falls below 4 days,Stage 3-day safety buffer on floor pallets before moving Zone-A,Logistics Mgr,Open
+RSK-06,Vacuum degassing retrofit electrical load trip,HSE/Facility,2,5,10,Medium,Feeder breaker > 85% rated amps,Upgrade panel MCCB & stagger varnish heater start with press,Maint Lead,Mitigated
+RSK-07,Budget escalation on imported barcode interlock sensors,Cost,3,3,9,Medium,FX INR/USD moves > 3% vs baseline,Substitute local Omron/IFM equivalent; hold 5% contingency,Finance Lead,Open
+RSK-08,Carrier pushback on fixed FTL dispatch calendar,Logistics,3,3,9,Medium,Carrier rejection rate > 10% of tenders,Dual-award primary/backup lanes with monthly volume commitment,Logistics Mgr,Open
+RSK-09,Key IE or Controls engineer attrition mid-project,Resource,2,4,8,Medium,Notice period or extended sick leave,Pair backup deputy on T04/T08 documentation & CAD files,PMO Lead,Open
+RSK-10,Seasonality spike (summer) pressures stress-test window,Schedule,3,4,12,High,"Distributor orders > 1,350 u/day in Wk 13",Run stress test during scheduled Saturday overtime block,Ops Manager,Open

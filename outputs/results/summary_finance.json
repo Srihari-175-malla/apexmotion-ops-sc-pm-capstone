@@ -1,0 +1,58 @@
+{
+  "cts_waterfall_inr_unit": {
+    "baseline_mfg_cogs": 1671.5,
+    "baseline_ot_inefficiency": 3.2,
+    "baseline_scrap_rework": 13.0,
+    "baseline_freight_rush": 91.2,
+    "baseline_claims_reverse": 13.7,
+    "baseline_total_cts": 1792.6,
+    "saving_ot_cut": 2.3,
+    "saving_quality_scrap": 8.8,
+    "saving_ftl_milkrun": 17.6,
+    "saving_claims_reverse": 5.8,
+    "total_saving_per_unit": 34.5,
+    "post_total_cts": 1758.1,
+    "cts_reduction_pct": 1.92
+  },
+  "options_3yr_inr_lakh": {
+    "wacc_pct": 12.0,
+    "annual_recurring_opex_savings_lakh": 124.2,
+    "dio_wc_release_lakh": 230.8,
+    "status_quo_ot": {
+      "capex_lakh": 0.0,
+      "cash_flows": [
+        0.0,
+        -32.0,
+        -36.0,
+        -40.0
+      ],
+      "npv_lakh": -85.7,
+      "cum_y3_lakh": -108.0,
+      "payback_yrs": null
+    },
+    "turnaround_80l": {
+      "capex_lakh": 80.0,
+      "cash_flows": [
+        -80.0,
+        204.82,
+        181.9,
+        124.2
+      ],
+      "npv_lakh": 336.3,
+      "cum_y3_lakh": 430.9,
+      "payback_yrs": 0.39
+    },
+    "new_line_450l": {
+      "capex_lakh": 450.0,
+      "cash_flows": [
+        -450.0,
+        31.05,
+        184.56,
+        207.25
+      ],
+      "npv_lakh": -127.6,
+      "cum_y3_lakh": -27.1,
+      "payback_yrs": null
+    }
+  }
+}

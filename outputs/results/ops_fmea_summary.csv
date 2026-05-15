@@ -1,0 +1,13 @@
+item_id,description,station_or_class_before,class_after,severity_before,occurrence_before,detection_before,rpn_before,severity_after,occurrence_after,detection_after,rpn_after,action_or_control
+FM-01,Magnet wire break mid-winding (coil scrap),S2 Winding,Excessive tension spike,8.0,7.0,6.0,336.0,8.0,3.0,3.0,72.0,Closed-loop digital tensioner + auto-stop sensor
+FM-03,Dynamic rotor unbalance > 12 mg-mm,S5 Test,Shaft press runout drift,8.0,6.0,6.0,288.0,8.0,3.0,3.0,72.0,Poka-Yoke press stop + SPC subgroup chart
+FM-02,Hi-Pot insulation breakdown failure,S5 Test,Varnish void / pin-hole,9.0,6.0,5.0,270.0,9.0,2.0,3.0,54.0,Vacuum varnish degassing + inline capacitance check
+FM-04,Bearing press misalignment,S3 Rotor,Worn locating sleeve,7.0,5.0,6.0,210.0,7.0,2.0,3.0,42.0,Hardened guide pin + load-cell force curve
+FM-05,Wrong stator SKU loaded at changeover,S2 Winding,Manual look-up error,8.0,5.0,5.0,200.0,8.0,1.0,2.0,16.0,Barcode scan interlock before spindle start
+FM-06,Varnish drip fouling core OD,S2 Winding,Nozzle clog / excess temp,6.0,6.0,5.0,180.0,6.0,3.0,3.0,54.0,Weekly nozzle PM + viscosity auto-alarm
+FM-08,Wrong IoT PCB flashed on Smart BLDC,S4 Assembly,Unlabeled batch trays,7.0,5.0,5.0,175.0,7.0,1.0,2.0,14.0,Color-coded bins + EOL firmware checksum
+FM-09,Lead wire solder cold joint,S4 Assembly,Iron tip oxidation,7.0,4.0,6.0,168.0,7.0,2.0,3.0,42.0,Temp-controlled station + auto tip timer
+FM-07,Low motor torque output (<16 N-cm),S4 Assembly,Air-gap eccentricity,8.0,4.0,5.0,160.0,8.0,2.0,3.0,48.0,Go/No-Go feeler fixture + torque encoder
+FM-10,Stamping core burr causing lamination short,S1 Stamping,Die wear past 80k hits,6.0,5.0,5.0,150.0,6.0,2.0,3.0,36.0,Shot-counter PM schedule + optical edge check
+FM-11,Packaging foam omission -> transit damage,S6 Packaging,Manual visual check,5.0,6.0,5.0,150.0,5.0,2.0,2.0,20.0,Check-weigher scale interlock before taping
+FM-12,Barcode carton label mismatch,S6 Packaging,Dual-SKU staging mixup,5.0,5.0,4.0,100.0,5.0,2.0,2.0,20.0,Single-piece flow scan-to-print labeler

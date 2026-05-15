@@ -1,0 +1,57 @@
+{
+  "otif": {
+    "baseline_otif_pct": 79.4,
+    "on_time_pct": 87.2,
+    "in_full_pct": 95.1,
+    "damage_free_pct": 97.2,
+    "gap_late_pct": 12.8,
+    "gap_short_pct": 4.9,
+    "gap_damage_pct": 2.8,
+    "gain_late_pct": 10.0,
+    "gain_short_pct": 4.2,
+    "gain_damage_pct": 2.1,
+    "target_otif_pct": 95.7
+  },
+  "freight": {
+    "avg_lane_km": 692.0,
+    "ftl_truck_cost_inr": 34428.0,
+    "ptl_rate_per_case_inr": 269.0,
+    "breakeven_cases": 128.0,
+    "ftl_cube_out_cases": 175,
+    "ftl_weigh_out_cases": 418,
+    "binding_constraint": "Cube-Out (Light/Bulky Appliances)",
+    "baseline_cube_util_pct": 68.7,
+    "baseline_wt_util_pct": 43.6,
+    "target_cube_util_pct": 89.0,
+    "ptl_share_pct": 42.1,
+    "total_base_freight_lakh": 318.73,
+    "total_rush_surcharge_lakh": 9.6,
+    "total_claims_lakh": 2.96,
+    "projected_annual_rush_savings_lakh": 7.49,
+    "projected_annual_consol_savings_lakh": 27.09
+  },
+  "milk_run": {
+    "eligible_suppliers": 5,
+    "annual_direct_inr_lakh": 41.58,
+    "annual_milk_run_inr_lakh": 12.72,
+    "annual_savings_inr_lakh": 28.86,
+    "savings_pct": 69.4,
+    "trip_reduction_pct": 80.0
+  },
+  "slotting": {
+    "daily_travel_before_km": 25.6,
+    "daily_travel_after_km": 14.9,
+    "travel_reduction_pct": 41.8,
+    "weighted_dts_before_hr": 4.07,
+    "weighted_dts_after_hr": 2.32,
+    "dts_reduction_pct": 42.9
+  },
+  "reverse_logistics": {
+    "warranty_return_units": 10293,
+    "shipped_units": 612300,
+    "return_rate_pct": 1.68,
+    "triage_cost_inr_lakh": 46.32,
+    "refurb_recovery_inr_lakh": 67.16,
+    "net_reverse_cost_inr_lakh": 29.53
+  }
+}

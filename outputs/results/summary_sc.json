@@ -1,0 +1,40 @@
+{
+  "forecast": {
+    "portfolio_wape_pct": 12.63,
+    "portfolio_mape_pct": 22.42,
+    "portfolio_bias_pct": 2.21,
+    "worst_mape_sku": "AM-IO-05",
+    "worst_mape_pct": 78.9,
+    "worst_wape_pct": 49.2
+  },
+  "bullwhip_avg_ratios": {
+    "pos": 1.0,
+    "distributor": 1.07,
+    "rdc": 2.21,
+    "plant": 2.78
+  },
+  "inventory_ss": {
+    "total_safety_stock_units": 9463,
+    "total_ss_value_inr_lakh": 175.8,
+    "annual_acv_inr_cr": 59.98
+  },
+  "c2c_cycle": {
+    "dio_before_days": 32.0,
+    "dso_before_days": 46.0,
+    "dpo_before_days": 38.0,
+    "c2c_before_days": 40.0,
+    "dio_after_days": 18.0,
+    "dso_after_days": 42.0,
+    "dpo_after_days": 42.0,
+    "c2c_after_days": 18.0,
+    "c2c_release_days": 22.0,
+    "avg_unit_cost_inr": 1671.5,
+    "annual_cogs_inr_cr": 60.17,
+    "dio_cash_released_inr_lakh": 230.8
+  },
+  "mrp_flagship_total_releases": {
+    "L0_FG_units": 12720,
+    "L1_Stator_units": 10070,
+    "L2_Copper_sets": 17500
+  }
+}

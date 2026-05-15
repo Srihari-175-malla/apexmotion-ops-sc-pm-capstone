@@ -1,0 +1,7 @@
+failure_code,event_shifts,total_breakdown_min,avg_breakdown_min,total_rework_units,share_pct,cum_share_pct
+COIL_BREAK,65,3059.4,47.1,1548,36.19,36.19
+TENSIONER_JAM,44,2231.1,50.7,1129,26.39,62.59
+VARNISH_DRIP,27,1179.9,43.7,623,13.96,76.55
+BEARING_MISALIGN,21,944.0,45.0,483,11.17,87.72
+SENSOR_FAULT,12,535.0,44.6,354,6.33,94.04
+NOZZLE_CLOG,11,503.4,45.8,243,5.96,100.0

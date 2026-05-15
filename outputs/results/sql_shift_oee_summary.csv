@@ -1,0 +1,3 @@
+shift,shifts_logged,avg_avail_min,avg_changeover_min,avg_breakdown_min,avg_minor_stop_min,avg_operating_min,availability_pct,performance_pct,quality_pct,oee_pct,avg_good_units_per_shift,gap_vs_600_shift_target,avg_reject_pct,avg_ot_hours
+Day,90,450.0,37.9,39.0,29.8,343.3,76.29,89.51,95.94,65.51,491.4,-108.6,4.06,6.9
+Night,90,450.0,42.2,54.9,31.9,320.9,71.32,86.35,93.91,57.83,434.0,-166.0,6.09,13.7

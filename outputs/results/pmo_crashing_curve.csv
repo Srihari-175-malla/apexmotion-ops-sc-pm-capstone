@@ -1,0 +1,4 @@
+step,project_dur_wk,crashed_task,inc_crash_cost_lakh,cum_crash_cost_lakh,total_cost_lakh,critical_path
+0,16.0,Baseline,0.0,0.0,80.0,T01 -> T02 -> T04 -> T05 -> T06 -> T07 -> T15 -> T16 -> T18
+1,15.0,"T15 (−1 wk, saved 1.0w)",1.2,1.2,81.2,T01 -> T02 -> T04 -> T05 -> T06 -> T07 -> T15 -> T16 -> T18
+2,14.0,"T04 (−1 wk, saved 1.0w)",1.4,2.6,82.6,T01 -> T02 -> T04 -> T05 -> T06 -> T07 -> T15 -> T16 -> T18

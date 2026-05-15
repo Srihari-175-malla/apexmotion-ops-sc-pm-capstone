@@ -1,0 +1,6 @@
+carrier_id,carrier_name,shipments,total_cases,on_time_pct,damage_free_pct,otif_pct,avg_cube_util_pct,freight_per_case_inr,total_claims_inr,total_rush_inr,composite_score
+CAR-02,Deccan Freight Lines,342,37772,84.5,95.61,76.32,68.44,194.26,105450.0,222313.0,87.97
+CAR-01,VRL Surface Express,423,44203,92.67,98.58,87.47,68.2,207.61,42750.0,213384.0,86.89
+CAR-04,Western Haul PTL,228,23080,75.0,95.18,64.04,69.19,213.27,79800.0,154829.0,76.97
+CAR-03,TCI Apex Cargo,288,31404,89.58,99.65,83.33,69.6,232.16,2850.0,241329.0,76.83
+CAR-05,Gati Rapid Linehaul,159,16616,91.82,94.97,79.87,68.23,247.05,65550.0,127938.0,70.7

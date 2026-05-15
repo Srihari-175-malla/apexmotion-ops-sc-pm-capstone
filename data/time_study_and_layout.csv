@@ -1,0 +1,73 @@
+station_id,station_name,cycle_no,observed_time_sec,rating_factor,pfd_allowance_pct,design_ideal_ct_sec,from_station,to_station,trips_per_day,distance_before_m,distance_after_m
+S1,Stamping & Core,1,25.34,1.05,15.0,30.0,S1,S2,24,18.0,10.0
+S1,Stamping & Core,2,23.83,1.07,15.0,30.0,S1,S2,24,18.0,10.0
+S1,Stamping & Core,3,25.84,1.06,15.0,30.0,S1,S2,24,18.0,10.0
+S1,Stamping & Core,4,26.06,1.04,15.0,30.0,S1,S2,24,18.0,10.0
+S1,Stamping & Core,5,22.81,1.06,15.0,30.0,S1,S2,24,18.0,10.0
+S1,Stamping & Core,6,23.54,1.04,15.0,30.0,S1,S2,24,18.0,10.0
+S1,Stamping & Core,7,25.14,1.06,15.0,30.0,S1,S2,24,18.0,10.0
+S1,Stamping & Core,8,24.64,1.05,15.0,30.0,S1,S2,24,18.0,10.0
+S1,Stamping & Core,9,24.98,1.05,15.0,30.0,S1,S2,24,18.0,10.0
+S1,Stamping & Core,10,24.04,1.04,15.0,30.0,S1,S2,24,18.0,10.0
+S1,Stamping & Core,11,25.99,1.07,15.0,30.0,S1,S2,24,18.0,10.0
+S1,Stamping & Core,12,25.88,1.05,15.0,30.0,S1,S2,24,18.0,10.0
+S2,Stator Winding & Varnishing,1,29.42,1.05,14.3,36.0,S2,S3,24,28.0,12.0
+S2,Stator Winding & Varnishing,2,29.52,1.04,14.3,36.0,S2,S3,24,28.0,12.0
+S2,Stator Winding & Varnishing,3,30.72,1.04,14.3,36.0,S2,S3,24,28.0,12.0
+S2,Stator Winding & Varnishing,4,30.49,1.06,14.3,36.0,S2,S3,24,28.0,12.0
+S2,Stator Winding & Varnishing,5,30.56,1.06,14.3,36.0,S2,S3,24,28.0,12.0
+S2,Stator Winding & Varnishing,6,30.58,1.06,14.3,36.0,S2,S3,24,28.0,12.0
+S2,Stator Winding & Varnishing,7,32.89,1.04,14.3,36.0,S2,S3,24,28.0,12.0
+S2,Stator Winding & Varnishing,8,29.45,1.05,14.3,36.0,S2,S3,24,28.0,12.0
+S2,Stator Winding & Varnishing,9,29.31,1.05,14.3,36.0,S2,S3,24,28.0,12.0
+S2,Stator Winding & Varnishing,10,28.9,1.05,14.3,36.0,S2,S3,24,28.0,12.0
+S2,Stator Winding & Varnishing,11,30.83,1.06,14.3,36.0,S2,S3,24,28.0,12.0
+S2,Stator Winding & Varnishing,12,31.52,1.05,14.3,36.0,S2,S3,24,28.0,12.0
+S3,Rotor & Shaft Assembly,1,29.37,0.99,15.0,33.4,S3,S4,24,22.0,11.0
+S3,Rotor & Shaft Assembly,2,28.59,1.01,15.0,33.4,S3,S4,24,22.0,11.0
+S3,Rotor & Shaft Assembly,3,28.87,1.02,15.0,33.4,S3,S4,24,22.0,11.0
+S3,Rotor & Shaft Assembly,4,29.31,1.03,15.0,33.4,S3,S4,24,22.0,11.0
+S3,Rotor & Shaft Assembly,5,26.63,1.03,15.0,33.4,S3,S4,24,22.0,11.0
+S3,Rotor & Shaft Assembly,6,28.09,1.03,15.0,33.4,S3,S4,24,22.0,11.0
+S3,Rotor & Shaft Assembly,7,27.9,1.01,15.0,33.4,S3,S4,24,22.0,11.0
+S3,Rotor & Shaft Assembly,8,27.68,1.01,15.0,33.4,S3,S4,24,22.0,11.0
+S3,Rotor & Shaft Assembly,9,28.15,1.03,15.0,33.4,S3,S4,24,22.0,11.0
+S3,Rotor & Shaft Assembly,10,30.42,1.02,15.0,33.4,S3,S4,24,22.0,11.0
+S3,Rotor & Shaft Assembly,11,27.39,1.0,15.0,33.4,S3,S4,24,22.0,11.0
+S3,Rotor & Shaft Assembly,12,29.74,1.0,15.0,33.4,S3,S4,24,22.0,11.0
+S4,Final Motor Assembly,1,30.48,1.02,15.0,38.0,S4,S5,24,20.0,10.0
+S4,Final Motor Assembly,2,32.51,1.05,15.0,38.0,S4,S5,24,20.0,10.0
+S4,Final Motor Assembly,3,32.0,1.03,15.0,38.0,S4,S5,24,20.0,10.0
+S4,Final Motor Assembly,4,32.79,1.04,15.0,38.0,S4,S5,24,20.0,10.0
+S4,Final Motor Assembly,5,31.19,1.05,15.0,38.0,S4,S5,24,20.0,10.0
+S4,Final Motor Assembly,6,32.03,1.05,15.0,38.0,S4,S5,24,20.0,10.0
+S4,Final Motor Assembly,7,32.7,1.05,15.0,38.0,S4,S5,24,20.0,10.0
+S4,Final Motor Assembly,8,31.36,1.04,15.0,38.0,S4,S5,24,20.0,10.0
+S4,Final Motor Assembly,9,32.45,1.03,15.0,38.0,S4,S5,24,20.0,10.0
+S4,Final Motor Assembly,10,30.85,1.04,15.0,38.0,S4,S5,24,20.0,10.0
+S4,Final Motor Assembly,11,31.28,1.01,15.0,38.0,S4,S5,24,20.0,10.0
+S4,Final Motor Assembly,12,31.25,1.02,15.0,38.0,S4,S5,24,20.0,10.0
+S5,Balance & Hi-Pot Test,1,24.64,1.03,15.0,30.7,S5,S6,24,26.0,12.0
+S5,Balance & Hi-Pot Test,2,25.02,0.99,15.0,30.7,S5,S6,24,26.0,12.0
+S5,Balance & Hi-Pot Test,3,26.67,1.03,15.0,30.7,S5,S6,24,26.0,12.0
+S5,Balance & Hi-Pot Test,4,25.13,1.02,15.0,30.7,S5,S6,24,26.0,12.0
+S5,Balance & Hi-Pot Test,5,25.75,1.01,15.0,30.7,S5,S6,24,26.0,12.0
+S5,Balance & Hi-Pot Test,6,27.73,1.0,15.0,30.7,S5,S6,24,26.0,12.0
+S5,Balance & Hi-Pot Test,7,25.78,1.02,15.0,30.7,S5,S6,24,26.0,12.0
+S5,Balance & Hi-Pot Test,8,27.07,1.01,15.0,30.7,S5,S6,24,26.0,12.0
+S5,Balance & Hi-Pot Test,9,25.1,1.02,15.0,30.7,S5,S6,24,26.0,12.0
+S5,Balance & Hi-Pot Test,10,25.96,1.02,15.0,30.7,S5,S6,24,26.0,12.0
+S5,Balance & Hi-Pot Test,11,25.08,1.04,15.0,30.7,S5,S6,24,26.0,12.0
+S5,Balance & Hi-Pot Test,12,25.8,1.02,15.0,30.7,S5,S6,24,26.0,12.0
+S6,Packaging & Palletizing,1,20.99,1.04,15.0,26.1,S6,FG_Dock,20,34.0,14.0
+S6,Packaging & Palletizing,2,22.18,1.03,15.0,26.1,S6,FG_Dock,20,34.0,14.0
+S6,Packaging & Palletizing,3,22.22,1.01,15.0,26.1,S6,FG_Dock,20,34.0,14.0
+S6,Packaging & Palletizing,4,23.35,1.01,15.0,26.1,S6,FG_Dock,20,34.0,14.0
+S6,Packaging & Palletizing,5,22.83,1.03,15.0,26.1,S6,FG_Dock,20,34.0,14.0
+S6,Packaging & Palletizing,6,22.35,1.04,15.0,26.1,S6,FG_Dock,20,34.0,14.0
+S6,Packaging & Palletizing,7,23.45,1.06,15.0,26.1,S6,FG_Dock,20,34.0,14.0
+S6,Packaging & Palletizing,8,20.82,1.07,15.0,26.1,S6,FG_Dock,20,34.0,14.0
+S6,Packaging & Palletizing,9,21.37,1.04,15.0,26.1,S6,FG_Dock,20,34.0,14.0
+S6,Packaging & Palletizing,10,21.08,1.02,15.0,26.1,S6,FG_Dock,20,34.0,14.0
+S6,Packaging & Palletizing,11,21.61,1.0,15.0,26.1,S6,FG_Dock,20,34.0,14.0
+S6,Packaging & Palletizing,12,20.64,1.03,15.0,26.1,S6,FG_Dock,20,34.0,14.0

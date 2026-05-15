@@ -1,0 +1,366 @@
+{
+  "ie": {
+    "oee": {
+      "takt_time_sec": 45.0,
+      "available_min_per_shift": 450.0,
+      "ideal_ct_sec": 36.0,
+      "baseline_changeover_min": 40.1,
+      "baseline_breakdown_min": 47.0,
+      "baseline_minor_stop_min": 30.9,
+      "baseline_operating_min": 332.1,
+      "baseline_speed_loss_min": 39.9,
+      "baseline_quality_loss_min": 14.6,
+      "baseline_value_add_min": 277.6,
+      "baseline_availability_pct": 73.8,
+      "baseline_performance_pct": 87.99,
+      "baseline_quality_pct": 95.0,
+      "baseline_oee_pct": 61.69,
+      "baseline_good_units_day": 925.0,
+      "baseline_eff_ct_sec": 58.4,
+      "post_changeover_min": 15.0,
+      "post_breakdown_min": 18.0,
+      "post_minor_stop_min": 10.0,
+      "post_availability_pct": 90.44,
+      "post_performance_pct": 96.0,
+      "post_quality_pct": 98.5,
+      "post_oee_pct": 85.52,
+      "post_good_units_day": 1283.0,
+      "post_eff_ct_sec": 42.1,
+      "baseline_rework_units_day": 48.7
+    },
+    "rpw": {
+      "total_work_content_sec": 191.0,
+      "takt_time_sec": 45.0,
+      "theoretical_min_stations": 5,
+      "baseline_stations": 6,
+      "baseline_bottleneck_ct_sec": 51.0,
+      "baseline_efficiency_pct": 62.4,
+      "baseline_balance_delay_pct": 37.6,
+      "baseline_smoothness_index": 52.76,
+      "rpw_stations": 5,
+      "rpw_bottleneck_ct_sec": 44.0,
+      "rpw_efficiency_pct": 86.8,
+      "rpw_balance_delay_pct": 13.2,
+      "rpw_smoothness_index": 18.96,
+      "station_loads_before": {
+        "ST-1": 30.0,
+        "ST-2": 51.0,
+        "ST-3": 32.5,
+        "ST-4": 33.5,
+        "ST-5": 24.5,
+        "ST-6": 19.5
+      },
+      "station_loads_after": {
+        "WS-1": 41.0,
+        "WS-2": 44.0,
+        "WS-3": 28.5,
+        "WS-4": 33.5,
+        "WS-5": 44.0
+      }
+    },
+    "smed": {
+      "internal_before_min": 40.0,
+      "internal_after_min": 15.0,
+      "reduction_pct": 62.5,
+      "externalized_elements": 4
+    },
+    "spaghetti_layout": {
+      "daily_travel_before_m": 3416.0,
+      "daily_travel_after_m": 1600.0,
+      "reduction_pct": 53.2
+    },
+    "vsm": {
+      "total_lead_time_before_days": 32.0,
+      "total_va_before_sec": 212,
+      "pce_before_pct": 0.0123,
+      "total_lead_time_after_days": 14.0,
+      "total_va_after_sec": 197,
+      "pce_after_pct": 0.0261,
+      "lead_time_reduction_pct": 56.2
+    }
+  },
+  "ops": {
+    "spc_capability": {
+      "xbar_cl": 6.573,
+      "xbar_ucl": 7.845,
+      "xbar_lcl": 5.302,
+      "r_cl": 2.204,
+      "xbar_ooc_count": 20,
+      "xbar_run7_count": 0,
+      "p_bar_pct": 5.0,
+      "p_ooc_count": 28,
+      "cp": 1.23,
+      "cpk_overall": 1.14,
+      "pp": 0.96,
+      "ppk_overall": 0.89,
+      "cpk_day": 1.43,
+      "cpk_night": 0.67,
+      "oos_pct": 1.56,
+      "mu_overall": 6.76,
+      "sigma_overall": 1.21
+    },
+    "hypothesis_tests": {
+      "welch_t_reject_pct": {
+        "day_mean_pct": 4.06,
+        "night_mean_pct": 6.09,
+        "diff_pct_pts": 2.03,
+        "t_stat": 7.156,
+        "p_value": 3.0811809503136775e-11,
+        "significant_0_05": true
+      },
+      "anova_breakdown_shift_regime": {
+        "f_stat": 35.925,
+        "p_value": 3.6612926343920946e-18,
+        "significant_0_05": true,
+        "group_means_min": {
+          "Day - Baseline (D1-60)": 38.7,
+          "Day - Drift (D61-90)": 39.7,
+          "Night - Baseline (D1-60)": 51.0,
+          "Night - Drift (D61-90)": 62.9
+        }
+      },
+      "chi2_failure_vs_shift": {
+        "chi2_stat": 6.879,
+        "dof": 5,
+        "p_value": 0.22980311023802064,
+        "significant_0_05": false
+      }
+    },
+    "fmea": {
+      "avg_rpn_before": 198.9,
+      "avg_rpn_after": 40.8,
+      "max_rpn_before": 336,
+      "max_rpn_after": 72,
+      "rpn_reduction_pct": 79.5
+    },
+    "queueing_reliability": {
+      "kingman_wq_90pct_before_min": 4.39,
+      "kingman_wq_90pct_after_min": 0.98,
+      "kingman_wait_reduction_pct": 77.7,
+      "littles_law_wip_before_units": 29612.0,
+      "littles_law_wip_after_units": 16800.0,
+      "mtbf_before_min": 151.0,
+      "mttr_before_min": 21.3,
+      "inherent_avail_before_pct": 87.6,
+      "mtbf_after_min": 285.0,
+      "mttr_after_min": 16.0,
+      "monthly_ot_hours_baseline": 514.0,
+      "monthly_ot_cost_baseline_lakh": 0.95
+    }
+  },
+  "sc": {
+    "forecast": {
+      "portfolio_wape_pct": 12.63,
+      "portfolio_mape_pct": 22.42,
+      "portfolio_bias_pct": 2.21,
+      "worst_mape_sku": "AM-IO-05",
+      "worst_mape_pct": 78.9,
+      "worst_wape_pct": 49.2
+    },
+    "bullwhip_avg_ratios": {
+      "pos": 1.0,
+      "distributor": 1.07,
+      "rdc": 2.21,
+      "plant": 2.78
+    },
+    "inventory_ss": {
+      "total_safety_stock_units": 9463,
+      "total_ss_value_inr_lakh": 175.8,
+      "annual_acv_inr_cr": 59.98
+    },
+    "c2c_cycle": {
+      "dio_before_days": 32.0,
+      "dso_before_days": 46.0,
+      "dpo_before_days": 38.0,
+      "c2c_before_days": 40.0,
+      "dio_after_days": 18.0,
+      "dso_after_days": 42.0,
+      "dpo_after_days": 42.0,
+      "c2c_after_days": 18.0,
+      "c2c_release_days": 22.0,
+      "avg_unit_cost_inr": 1671.5,
+      "annual_cogs_inr_cr": 60.17,
+      "dio_cash_released_inr_lakh": 230.8
+    },
+    "mrp_flagship_total_releases": {
+      "L0_FG_units": 12720,
+      "L1_Stator_units": 10070,
+      "L2_Copper_sets": 17500
+    }
+  },
+  "log": {
+    "otif": {
+      "baseline_otif_pct": 79.4,
+      "on_time_pct": 87.2,
+      "in_full_pct": 95.1,
+      "damage_free_pct": 97.2,
+      "gap_late_pct": 12.8,
+      "gap_short_pct": 4.9,
+      "gap_damage_pct": 2.8,
+      "gain_late_pct": 10.0,
+      "gain_short_pct": 4.2,
+      "gain_damage_pct": 2.1,
+      "target_otif_pct": 95.7
+    },
+    "freight": {
+      "avg_lane_km": 692.0,
+      "ftl_truck_cost_inr": 34428.0,
+      "ptl_rate_per_case_inr": 269.0,
+      "breakeven_cases": 128.0,
+      "ftl_cube_out_cases": 175,
+      "ftl_weigh_out_cases": 418,
+      "binding_constraint": "Cube-Out (Light/Bulky Appliances)",
+      "baseline_cube_util_pct": 68.7,
+      "baseline_wt_util_pct": 43.6,
+      "target_cube_util_pct": 89.0,
+      "ptl_share_pct": 42.1,
+      "total_base_freight_lakh": 318.73,
+      "total_rush_surcharge_lakh": 9.6,
+      "total_claims_lakh": 2.96,
+      "projected_annual_rush_savings_lakh": 7.49,
+      "projected_annual_consol_savings_lakh": 27.09
+    },
+    "milk_run": {
+      "eligible_suppliers": 5,
+      "annual_direct_inr_lakh": 41.58,
+      "annual_milk_run_inr_lakh": 12.72,
+      "annual_savings_inr_lakh": 28.86,
+      "savings_pct": 69.4,
+      "trip_reduction_pct": 80.0
+    },
+    "slotting": {
+      "daily_travel_before_km": 25.6,
+      "daily_travel_after_km": 14.9,
+      "travel_reduction_pct": 41.8,
+      "weighted_dts_before_hr": 4.07,
+      "weighted_dts_after_hr": 2.32,
+      "dts_reduction_pct": 42.9
+    },
+    "reverse_logistics": {
+      "warranty_return_units": 10293,
+      "shipped_units": 612300,
+      "return_rate_pct": 1.68,
+      "triage_cost_inr_lakh": 46.32,
+      "refurb_recovery_inr_lakh": 67.16,
+      "net_reverse_cost_inr_lakh": 29.53
+    }
+  },
+  "pmo": {
+    "cpm": {
+      "deterministic_duration_wk": 16.0,
+      "critical_path": [
+        "T01",
+        "T02",
+        "T04",
+        "T05",
+        "T06",
+        "T07",
+        "T15",
+        "T16",
+        "T18"
+      ],
+      "critical_path_str": "T01 -> T02 -> T04 -> T05 -> T06 -> T07 -> T15 -> T16 -> T18",
+      "critical_task_count": 9
+    },
+    "pert": {
+      "expected_duration_wk": 16.55,
+      "cp_variance": 0.3319,
+      "cp_std_dev_wk": 0.576,
+      "prob_finish_le_16_wk_pct": 17.0,
+      "prob_finish_le_17_wk_pct": 78.3
+    },
+    "crashing": {
+      "target_duration_wk": 14.0,
+      "weeks_saved": 2.0,
+      "incremental_crash_cost_lakh": 2.6,
+      "crashed_total_cost_lakh": 82.6
+    },
+    "resource_leveling": {
+      "peak_before_tech": 11,
+      "peak_after_tech": 9,
+      "peak_reduction_pct": 18.2,
+      "variance_before": 9.21,
+      "variance_after": 4.03
+    },
+    "evm": {
+      "status_week": 8,
+      "BAC_lakh": 80.0,
+      "PV_wk8_lakh": 61.55,
+      "EV_wk8_lakh": 54.91,
+      "AC_wk8_lakh": 57.85,
+      "SV_lakh": -6.64,
+      "CV_lakh": -2.94,
+      "SPI": 0.8921,
+      "CPI": 0.9492,
+      "EAC_lakh": 84.28,
+      "ETC_lakh": 26.43,
+      "VAC_lakh": -4.28,
+      "TCPI": 1.1327,
+      "est_completion_wk_at_spi": 17.9
+    },
+    "risks": {
+      "total_risks": 10,
+      "critical_high_count": 6,
+      "top_risk": "Production downtime overrun during SMED retrofit",
+      "top_score": 20
+    }
+  },
+  "finance": {
+    "cts_waterfall_inr_unit": {
+      "baseline_mfg_cogs": 1671.5,
+      "baseline_ot_inefficiency": 3.2,
+      "baseline_scrap_rework": 13.0,
+      "baseline_freight_rush": 91.2,
+      "baseline_claims_reverse": 13.7,
+      "baseline_total_cts": 1792.6,
+      "saving_ot_cut": 2.3,
+      "saving_quality_scrap": 8.8,
+      "saving_ftl_milkrun": 17.6,
+      "saving_claims_reverse": 5.8,
+      "total_saving_per_unit": 34.5,
+      "post_total_cts": 1758.1,
+      "cts_reduction_pct": 1.92
+    },
+    "options_3yr_inr_lakh": {
+      "wacc_pct": 12.0,
+      "annual_recurring_opex_savings_lakh": 124.2,
+      "dio_wc_release_lakh": 230.8,
+      "status_quo_ot": {
+        "capex_lakh": 0.0,
+        "cash_flows": [
+          0.0,
+          -32.0,
+          -36.0,
+          -40.0
+        ],
+        "npv_lakh": -85.7,
+        "cum_y3_lakh": -108.0,
+        "payback_yrs": null
+      },
+      "turnaround_80l": {
+        "capex_lakh": 80.0,
+        "cash_flows": [
+          -80.0,
+          204.82,
+          181.9,
+          124.2
+        ],
+        "npv_lakh": 336.3,
+        "cum_y3_lakh": 430.9,
+        "payback_yrs": 0.39
+      },
+      "new_line_450l": {
+        "capex_lakh": 450.0,
+        "cash_flows": [
+          -450.0,
+          31.05,
+          184.56,
+          207.25
+        ],
+        "npv_lakh": -127.6,
+        "cum_y3_lakh": -27.1,
+        "payback_yrs": null
+      }
+    }
+  }
+}

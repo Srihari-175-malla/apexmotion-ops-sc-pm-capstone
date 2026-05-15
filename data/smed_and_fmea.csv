@@ -1,0 +1,23 @@
+record_type,item_id,description,station_or_class_before,class_after,time_before_min,time_after_min,action_or_control,severity_before,occurrence_before,detection_before,rpn_before,severity_after,occurrence_after,detection_after,rpn_after
+SMED,SMED-01,Retrieve next stator core die & copper spool,Internal,External,6.5,0.5,Stage kitted cart beside press before stop,,,,,,,,
+SMED,SMED-02,Verify winding program recipe & tension sheet,Internal,External,4.0,0.0,Pre-load recipe via barcode terminal,,,,,,,,
+SMED,SMED-03,Unclamp & remove old winding mandrel,Internal,Internal,5.5,2.5,Quick-release quarter-turn hydraulic clamp,,,,,,,,
+SMED,SMED-04,Mount & align new stator mandrel,Internal,Internal,6.0,3.0,Precision dowel pins eliminate shimming,,,,,,,,
+SMED,SMED-05,Thread magnet wire through nozzle guides,Internal,Internal,4.5,3.5,Color-coded snap-in guide cassettes,,,,,,,,
+SMED,SMED-06,Calibrate wire tensioner & spring gauge,Internal,Internal,4.0,2.0,Pre-set digital tension cassette (one-touch),,,,,,,,
+SMED,SMED-07,Adjust varnish dip timer & fixture height,Internal,External,3.5,0.5,Preset mechanical stop pins off-line,,,,,,,,
+SMED,SMED-08,First-piece trial run & Hi-Pot check,Internal,Internal,3.0,3.0,Standardized 1-piece Golden Sample check,,,,,,,,
+SMED,SMED-09,"Clear scrap wire, return old tools & log sheet",Internal,External,3.0,0.0,Post-stop 5S shadow-board cleanup,,,,,,,,
+SMED,SMED-10,Pre-heat varnish tank & verify viscosity,External,External,0.0,0.0,Already externalized via timer loop,,,,,,,,
+FMEA,FM-01,Magnet wire break mid-winding (coil scrap),S2 Winding,Excessive tension spike,,,Closed-loop digital tensioner + auto-stop sensor,8.0,7.0,6.0,336.0,8.0,3.0,3.0,72.0
+FMEA,FM-02,Hi-Pot insulation breakdown failure,S5 Test,Varnish void / pin-hole,,,Vacuum varnish degassing + inline capacitance check,9.0,6.0,5.0,270.0,9.0,2.0,3.0,54.0
+FMEA,FM-03,Dynamic rotor unbalance > 12 mg-mm,S5 Test,Shaft press runout drift,,,Poka-Yoke press stop + SPC subgroup chart,8.0,6.0,6.0,288.0,8.0,3.0,3.0,72.0
+FMEA,FM-04,Bearing press misalignment,S3 Rotor,Worn locating sleeve,,,Hardened guide pin + load-cell force curve,7.0,5.0,6.0,210.0,7.0,2.0,3.0,42.0
+FMEA,FM-05,Wrong stator SKU loaded at changeover,S2 Winding,Manual look-up error,,,Barcode scan interlock before spindle start,8.0,5.0,5.0,200.0,8.0,1.0,2.0,16.0
+FMEA,FM-06,Varnish drip fouling core OD,S2 Winding,Nozzle clog / excess temp,,,Weekly nozzle PM + viscosity auto-alarm,6.0,6.0,5.0,180.0,6.0,3.0,3.0,54.0
+FMEA,FM-07,Low motor torque output (<16 N-cm),S4 Assembly,Air-gap eccentricity,,,Go/No-Go feeler fixture + torque encoder,8.0,4.0,5.0,160.0,8.0,2.0,3.0,48.0
+FMEA,FM-08,Wrong IoT PCB flashed on Smart BLDC,S4 Assembly,Unlabeled batch trays,,,Color-coded bins + EOL firmware checksum,7.0,5.0,5.0,175.0,7.0,1.0,2.0,14.0
+FMEA,FM-09,Lead wire solder cold joint,S4 Assembly,Iron tip oxidation,,,Temp-controlled station + auto tip timer,7.0,4.0,6.0,168.0,7.0,2.0,3.0,42.0
+FMEA,FM-10,Stamping core burr causing lamination short,S1 Stamping,Die wear past 80k hits,,,Shot-counter PM schedule + optical edge check,6.0,5.0,5.0,150.0,6.0,2.0,3.0,36.0
+FMEA,FM-11,Packaging foam omission -> transit damage,S6 Packaging,Manual visual check,,,Check-weigher scale interlock before taping,5.0,6.0,5.0,150.0,5.0,2.0,2.0,20.0
+FMEA,FM-12,Barcode carton label mismatch,S6 Packaging,Dual-SKU staging mixup,,,Single-piece flow scan-to-print labeler,5.0,5.0,4.0,100.0,5.0,2.0,2.0,20.0

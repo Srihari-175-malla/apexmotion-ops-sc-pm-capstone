@@ -1,0 +1,9 @@
+supplier_id,supplier_name,component,cluster_city,unit_price_inr,inbound_freight_inr,customs_duty_inr,landed_cost_inr,reject_pct,on_time_delivery_pct,lead_time_mean_days,lead_time_std_days,lt_cv,annual_spend_inr_lakh,milk_run_eligible,kraljic_hint,supplier_risk_index,risk_rank
+SUP-05,Shenzhen/Mumbai MicroTech,IoT BLDC Controller PCBs,Imported (Nhava Sheva),510.0,28.0,46.0,584.0,2.8,82.0,26.0,6.5,0.25,1120.0,No,Strategic,23.25,1
+SUP-04,Sahyadri DieCast Works,Aluminum Motor Housings,Pune-Ranjangaon,240.0,8.6,0.0,248.6,2.1,88.5,9.0,2.4,0.267,890.0,Yes,Bottleneck,18.63,2
+SUP-07,Vardhman Insulate Chem,H-Class Varnish & Sleeves,Aurangabad,135.0,6.4,0.0,141.4,1.5,91.0,10.0,2.2,0.22,265.0,No,Bottleneck,14.35,3
+SUP-02,Kalyani Stampings & Cores,CRGO Silicon Laminations,Pune-Chakan,185.0,5.2,0.0,190.2,1.4,93.0,5.0,0.9,0.18,1180.0,Yes,Strategic,12.2,4
+SUP-03,Deccan Precision Shafts,CNC Rotor Shafts,Pune-Pimpri,92.0,3.8,0.0,95.8,1.1,94.5,7.0,1.3,0.186,620.0,Yes,Leverage,10.7,5
+SUP-08,EcoPack Corrugators,5-Ply Cartons & Molded Foam,Pune-Talegaon,48.0,4.2,0.0,52.2,0.9,95.8,4.0,0.8,0.2,340.0,Yes,Non-Critical,9.83,6
+SUP-01,Bharat Copper Wire Pvt Ltd,Enamelled Copper Wire,Pune-Bhosari,420.0,14.5,0.0,434.5,0.8,96.5,6.0,1.1,0.183,1450.0,Yes,Strategic,8.78,7
+SUP-06,Narmada Bearings Ltd,Double-Shielded Ball Bearings,Nashik,58.0,3.1,0.0,61.1,0.6,97.2,8.0,1.4,0.175,410.0,No,Leverage,7.59,8

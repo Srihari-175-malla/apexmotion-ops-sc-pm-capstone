@@ -1,0 +1,11 @@
+item_id,description,station_or_class_before,class_after,time_before_min,time_after_min,action_or_control
+SMED-01,Retrieve next stator core die & copper spool,Internal,External,6.5,0.5,Stage kitted cart beside press before stop
+SMED-02,Verify winding program recipe & tension sheet,Internal,External,4.0,0.0,Pre-load recipe via barcode terminal
+SMED-03,Unclamp & remove old winding mandrel,Internal,Internal,5.5,2.5,Quick-release quarter-turn hydraulic clamp
+SMED-04,Mount & align new stator mandrel,Internal,Internal,6.0,3.0,Precision dowel pins eliminate shimming
+SMED-05,Thread magnet wire through nozzle guides,Internal,Internal,4.5,3.5,Color-coded snap-in guide cassettes
+SMED-06,Calibrate wire tensioner & spring gauge,Internal,Internal,4.0,2.0,Pre-set digital tension cassette (one-touch)
+SMED-07,Adjust varnish dip timer & fixture height,Internal,External,3.5,0.5,Preset mechanical stop pins off-line
+SMED-08,First-piece trial run & Hi-Pot check,Internal,Internal,3.0,3.0,Standardized 1-piece Golden Sample check
+SMED-09,"Clear scrap wire, return old tools & log sheet",Internal,External,3.0,0.0,Post-stop 5S shadow-board cleanup
+SMED-10,Pre-heat varnish tank & verify viscosity,External,External,0.0,0.0,Already externalized via timer loop

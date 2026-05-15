@@ -1,0 +1,16 @@
+sku_id,velocity_class,daily_picks,pallet_cube_cbm,zone_before,zone_after,dist_to_dock_before_m,dist_to_dock_after_m,dock_to_stock_before_hr,dock_to_stock_after_hr
+AM-AC-01,A,42,1.45,Zone-C (Random),Zone-A (Golden),68,16,4.2,1.8
+AM-BL-01,A,38,1.5,Zone-B (Random),Zone-A (Golden),54,18,4.0,1.9
+AM-AC-02,A,29,1.62,Zone-C (Random),Zone-A (Golden),72,20,4.5,2.0
+AM-BL-02,A,24,1.48,Zone-B (Random),Zone-A (Golden),49,22,3.8,2.0
+AM-IO-01,B,18,1.55,Zone-C (Random),Zone-B (Mid),66,36,4.6,2.6
+AM-AC-03,B,16,1.38,Zone-A (Random),Zone-B (Mid),24,38,3.4,2.5
+AM-AC-04,B,14,1.75,Zone-C (Random),Zone-B (Mid),75,42,4.8,2.8
+AM-BL-03,B,12,1.32,Zone-B (Random),Zone-B (Mid),45,40,3.9,2.7
+AM-IO-02,B,11,1.58,Zone-A (Random),Zone-B (Mid),28,44,3.6,2.7
+AM-BL-04,C,8,1.4,Zone-A (Random),Zone-C (Rear),22,66,3.3,3.2
+AM-AC-05,C,7,1.35,Zone-B (Random),Zone-C (Rear),46,68,3.9,3.3
+AM-BL-05,C,6,1.65,Zone-A (Random),Zone-C (Rear),26,70,3.5,3.3
+AM-IO-03,C,5,1.6,Zone-B (Random),Zone-C (Rear),52,74,4.1,3.5
+AM-IO-04,C,3,1.92,Zone-A (Random),Zone-C (Rear),30,76,3.6,3.6
+AM-IO-05,C,2,1.78,Zone-C (Random),Zone-C (Rear),78,78,4.9,3.7

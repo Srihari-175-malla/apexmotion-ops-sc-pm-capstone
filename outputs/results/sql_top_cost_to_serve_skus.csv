@@ -1,0 +1,16 @@
+sku_id,sku_name,platform,total_units_shipped,unit_price_inr,mfg_unit_cost_inr,freight_per_unit_inr,claim_per_unit_inr,reverse_cost_per_unit_inr,total_cost_to_serve_per_unit_inr,net_margin_pct,otif_pct,logistics_cts_rank
+AM-IO-01,SmartPulse IoT BLDC WiFi 1200mm,Smart IoT BLDC,42188,4190,2450,57.47,0.2,10.9,2518.57,39.89,79.17,1
+AM-BL-05,EcoSpin BLDC 1400mm High-Air,BLDC Eco,18384,3390,2060,57.5,0.0,7.83,2125.34,37.31,68.18,2
+AM-IO-05,SmartPulse IoT BLDC Heritage Ed.,Smart IoT BLDC,9400,6490,3690,52.75,0.3,11.25,3754.31,42.15,79.17,3
+AM-IO-03,SmartPulse IoT Underlight Fan,Smart IoT BLDC,16436,5290,3050,52.25,0.0,10.54,3112.79,41.16,76.32,4
+AM-IO-02,SmartPulse IoT BLDC Voice Pro,Smart IoT BLDC,30292,4590,2680,51.59,0.47,10.61,2742.66,40.25,89.04,5
+AM-IO-04,SmartPulse IoT Tower Cooler,Smart IoT BLDC,7932,5950,3420,49.37,1.44,11.8,3482.61,41.47,70.83,6
+AM-BL-01,EcoSpin BLDC 1200mm Flagship,BLDC Eco,96440,2750,1680,54.48,0.41,7.69,1742.58,36.63,79.91,7
+AM-AC-05,AeroCore Exhaust 250mm Industrial,Standard AC,22608,2150,1380,55.0,0.5,6.21,1441.71,32.94,75.47,8
+AM-AC-01,AeroCore Standard 1200mm Ceiling Fan,Standard AC,100460,1650,1080,54.51,0.68,6.28,1141.47,30.82,80.69,9
+AM-BL-04,EcoSpin BLDC Table Fan 300mm,BLDC Eco,30404,2850,1740,52.8,0.75,7.64,1801.19,36.8,77.14,10
+AM-BL-03,EcoSpin BLDC 900mm Compact,BLDC Eco,32244,2590,1590,52.86,0.27,7.83,1650.96,36.26,79.71,11
+AM-BL-02,EcoSpin BLDC 1200mm Silent Pro,BLDC Eco,56808,3090,1890,52.04,0.65,7.46,1950.15,36.89,79.1,12
+AM-AC-02,AeroCore Heavy-Duty 1400mm Fan,Standard AC,68644,1980,1290,52.71,0.42,6.18,1349.31,31.85,82.53,13
+AM-AC-03,AeroCore Wall Mount 400mm,Standard AC,43100,1790,1140,52.66,0.53,5.95,1199.14,33.01,80.77,14
+AM-AC-04,AeroCore Pedestal 450mm,Standard AC,36960,2320,1520,51.8,0.54,6.28,1578.62,31.96,74.19,15

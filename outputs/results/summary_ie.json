@@ -1,0 +1,80 @@
+{
+  "oee": {
+    "takt_time_sec": 45.0,
+    "available_min_per_shift": 450.0,
+    "ideal_ct_sec": 36.0,
+    "baseline_changeover_min": 40.1,
+    "baseline_breakdown_min": 47.0,
+    "baseline_minor_stop_min": 30.9,
+    "baseline_operating_min": 332.1,
+    "baseline_speed_loss_min": 39.9,
+    "baseline_quality_loss_min": 14.6,
+    "baseline_value_add_min": 277.6,
+    "baseline_availability_pct": 73.8,
+    "baseline_performance_pct": 87.99,
+    "baseline_quality_pct": 95.0,
+    "baseline_oee_pct": 61.69,
+    "baseline_good_units_day": 925.0,
+    "baseline_eff_ct_sec": 58.4,
+    "post_changeover_min": 15.0,
+    "post_breakdown_min": 18.0,
+    "post_minor_stop_min": 10.0,
+    "post_availability_pct": 90.44,
+    "post_performance_pct": 96.0,
+    "post_quality_pct": 98.5,
+    "post_oee_pct": 85.52,
+    "post_good_units_day": 1283.0,
+    "post_eff_ct_sec": 42.1,
+    "baseline_rework_units_day": 48.7
+  },
+  "rpw": {
+    "total_work_content_sec": 191.0,
+    "takt_time_sec": 45.0,
+    "theoretical_min_stations": 5,
+    "baseline_stations": 6,
+    "baseline_bottleneck_ct_sec": 51.0,
+    "baseline_efficiency_pct": 62.4,
+    "baseline_balance_delay_pct": 37.6,
+    "baseline_smoothness_index": 52.76,
+    "rpw_stations": 5,
+    "rpw_bottleneck_ct_sec": 44.0,
+    "rpw_efficiency_pct": 86.8,
+    "rpw_balance_delay_pct": 13.2,
+    "rpw_smoothness_index": 18.96,
+    "station_loads_before": {
+      "ST-1": 30.0,
+      "ST-2": 51.0,
+      "ST-3": 32.5,
+      "ST-4": 33.5,
+      "ST-5": 24.5,
+      "ST-6": 19.5
+    },
+    "station_loads_after": {
+      "WS-1": 41.0,
+      "WS-2": 44.0,
+      "WS-3": 28.5,
+      "WS-4": 33.5,
+      "WS-5": 44.0
+    }
+  },
+  "smed": {
+    "internal_before_min": 40.0,
+    "internal_after_min": 15.0,
+    "reduction_pct": 62.5,
+    "externalized_elements": 4
+  },
+  "spaghetti_layout": {
+    "daily_travel_before_m": 3416.0,
+    "daily_travel_after_m": 1600.0,
+    "reduction_pct": 53.2
+  },
+  "vsm": {
+    "total_lead_time_before_days": 32.0,
+    "total_va_before_sec": 212,
+    "pce_before_pct": 0.0123,
+    "total_lead_time_after_days": 14.0,
+    "total_va_after_sec": 197,
+    "pce_after_pct": 0.0261,
+    "lead_time_reduction_pct": 56.2
+  }
+}

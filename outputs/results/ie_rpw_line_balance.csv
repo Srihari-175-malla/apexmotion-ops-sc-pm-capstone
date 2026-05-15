@@ -1,0 +1,15 @@
+element_id,element_name,work_time_sec,predecessors,rpw_score_sec,baseline_station,rpw_station
+E01,Blank & stack core laminations,17.5,-,191.0,ST-1,WS-1
+E02,Core press & rivet inspect,12.5,E01,173.5,ST-1,WS-1
+E03,Load stator & slot insulation,11.0,E02,128.5,ST-2,WS-1
+E04,Auto-wind copper coils (primary),18.0,E03,117.5,ST-2,WS-2
+E07,Rotor shaft press-fit,16.5,E02,110.0,ST-3,WS-2
+E05,Lead terminate & continuity check,9.5,E04,99.5,ST-2,WS-2
+E08,Bearing mount & runout check,16.0,E07,93.5,ST-3,WS-3
+E06,Varnish dip & flash-cure transfer,12.5,E05,90.0,ST-2,WS-3
+E09,Insert rotor into stator housing,18.5,"E06,E08",77.5,ST-4,WS-4
+E10,Fasten end-shields & torque check,15.0,E09,59.0,ST-4,WS-4
+E11,Dynamic balance trim,13.5,E10,44.0,ST-5,WS-5
+E12,Hi-Pot & insulation test,11.0,E11,30.5,ST-5,WS-5
+E13,Laser mark & foam pack,10.5,E12,19.5,ST-6,WS-5
+E14,"Carton tape, weigh & barcode scan",9.0,E13,9.0,ST-6,WS-5

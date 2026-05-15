@@ -1,0 +1,60 @@
+{
+  "cpm": {
+    "deterministic_duration_wk": 16.0,
+    "critical_path": [
+      "T01",
+      "T02",
+      "T04",
+      "T05",
+      "T06",
+      "T07",
+      "T15",
+      "T16",
+      "T18"
+    ],
+    "critical_path_str": "T01 -> T02 -> T04 -> T05 -> T06 -> T07 -> T15 -> T16 -> T18",
+    "critical_task_count": 9
+  },
+  "pert": {
+    "expected_duration_wk": 16.55,
+    "cp_variance": 0.3319,
+    "cp_std_dev_wk": 0.576,
+    "prob_finish_le_16_wk_pct": 17.0,
+    "prob_finish_le_17_wk_pct": 78.3
+  },
+  "crashing": {
+    "target_duration_wk": 14.0,
+    "weeks_saved": 2.0,
+    "incremental_crash_cost_lakh": 2.6,
+    "crashed_total_cost_lakh": 82.6
+  },
+  "resource_leveling": {
+    "peak_before_tech": 11,
+    "peak_after_tech": 9,
+    "peak_reduction_pct": 18.2,
+    "variance_before": 9.21,
+    "variance_after": 4.03
+  },
+  "evm": {
+    "status_week": 8,
+    "BAC_lakh": 80.0,
+    "PV_wk8_lakh": 61.55,
+    "EV_wk8_lakh": 54.91,
+    "AC_wk8_lakh": 57.85,
+    "SV_lakh": -6.64,
+    "CV_lakh": -2.94,
+    "SPI": 0.8921,
+    "CPI": 0.9492,
+    "EAC_lakh": 84.28,
+    "ETC_lakh": 26.43,
+    "VAC_lakh": -4.28,
+    "TCPI": 1.1327,
+    "est_completion_wk_at_spi": 17.9
+  },
+  "risks": {
+    "total_risks": 10,
+    "critical_high_count": 6,
+    "top_risk": "Production downtime overrun during SMED retrofit",
+    "top_score": 20
+  }
+}
