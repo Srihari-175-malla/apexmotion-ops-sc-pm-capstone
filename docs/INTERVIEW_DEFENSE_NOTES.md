@@ -8,9 +8,9 @@
 
 > "I built an end-to-end operations turnaround and capex case study for a fictional Indian fan manufacturer, **ApexMotion Appliances** — simulated data calibrated to Pune-Chakan benchmarks (`30,000 units/month`, `1,200/day`, `45.0 s` Takt). The **Stator Winding bottleneck** ran at **`61.7%` OEE (`925 u/day`)**, and management was considering an **`INR 4.5 Cr`** new line.
 >
-> Instead of assuming the turnaround hits 100% of its targets, I ran **sensitivity and break-even analysis** holding the full **`INR 80 L`** cost fixed: you need **`78.3%` of the assumed OEE gains (`80.0%` OEE)** to reach `1,200 u/day` — at `75%` you're still 12 units/day short — whereas positive 3-year NPV at 12% WACC requires only **`19.2%`** including working-capital release, or **`29.9%`** from recurring OpEx alone.
+> Instead of treating the `INR 80 L` NPV as a pure winding gain, I explicitly split the **`INR 124.20 L/yr`** savings: **`67.8%` (`INR 84.24 L/yr`)** comes from **freight, milk-run, claims & reverse logistics**, and **`32.2%` (`INR 39.96 L/yr`)** is **winding-only OT, scrap & rework**. The **whole turnaround programme** clears 12% NPV at **`19.2%`** of assumed gains (incl. 75% WC) or **`29.9%`** (OpEx-only), while **winding-only (no logistics, no WC, full `INR 80 L` cost)** only makes **`+INR 5.99 L` 3-year NPV (`2.28 yr` PB)** and needs **`93.0%`** of assumed gains to break even (`59.7%` over 5 years). Operationally, hitting `1,200 u/day` requires **`78.3%`** (`80.0%` OEE).
 >
-> I also audited the **`INR 4.5 Cr` new line** for fairness: the naive 3-year comparison gave it zero working-capital credit and zero residual value despite a 10-year life. Once tested fairly across 6 cases, the new line actually turns NPV-positive (`+INR 122 L` to `+INR 230 L`), though the `INR 80 L` turnaround still projects a higher NPV in every case — meaning you sequence `INR 80 L` first and gate the new line on demand growing past `1,283 u/day`."
+> I also tested the **`INR 4.5 Cr` new line** both **with** the same `INR 84.24 L/yr` logistics/claims savings (`C1–C6`: `+INR 122 L` to `+INR 230 L` once residual life & WC are credited) and **without** them (`C7–C12`: **negative in every single case**, `-INR 23.5 L` to `-INR 380.8 L`). So the honest recommendation is to execute the **whole turnaround programme** first — tracking logistics and winding execution separately — and gate `INR 4.5 Cr` on sustained demand past `1,283 u/day`."
 
 ---
 
@@ -19,15 +19,11 @@
 - **Takt & Effective CT:** $\text{Takt} = \frac{54{,}000}{1{,}200} = 45.0\text{ s/u}$. Winding baseline effective CT $= \frac{54{,}000}{925} = 58.4\text{ s/u}$.
 - **OEE Decomposition:** Baseline `73.8% × 88.0% × 95.0% = 61.7%`. **`Assumed target`** (`15m` CO, `18m` BD, `10m` MS, `4%` speed loss, `1.5%` rejects) projects `90.4% × 96.0% × 98.5% = 85.5%` (`1,283 u/day`).
 - **RPW Line Balancing (Helgeson-Birnie):** Computed from modeled precedence elements: `6 → 5` stations, efficiency `62.4% → 86.8%`, Smoothness Index `52.76 → 18.96`.
-- **Sensitivity Scaling (`0%, 25%, 50%, 75%, 100%`):** Linearly interpolates A, P, Q, recurring OpEx (`INR 124.2 L/yr` at 100%), and WC release (`INR 230.8 L` at 100%, `75%` realized Y1/Y2), holding **`INR 80.0 L` fixed**.
-  - **Headline Break-Evens:** `78.3%` for `1,200 u/day` (`80.0%` OEE); `19.2%` for `NPV > 0` (incl. 75% WC); `29.9%` for `NPV > 0` (OpEx-only, ex-WC).
-- **Why test Option C fairly?** Because charging 100% of `INR 450 L` over 3 years with `0` residual and `0` WC credit artificially hurts capital-intensive assets. Fair tests:
-  - C1 Original asymmetric: `B +336.3 L` vs. `C -127.6 L`
-  - C2 Equal WC/OpEx (3-yr, no `+38/+52 L` add-ons): `B +336.3 L` vs. `C -101.8 L`
-  - C3 +70% Y3 residual (`INR 315 L`): `B +336.3 L` vs. `C +122.4 L`
-  - C4 5-yr equal (no residual): `B +485.7 L` vs. `C +47.6 L` (needs `+INR 161.5 L/yr` extra Y2–Y5 margin for C to tie B)
-  - C5 5-yr + 50% residual (`INR 225 L`): `B +485.7 L` vs. `C +175.3 L`
-  - C6 Original upside + eq. WC + 70% residual: `B +336.3 L` vs. `C +229.6 L`
+- **Sensitivity Scaling (`0%, 25%, 50%, 75%, 100%`):** Linearly interpolates A, P, Q, whole-programme OpEx (`INR 124.20 L/yr`), winding-only OpEx (`INR 39.96 L/yr`), and WC release (`INR 230.8 L`, `75%` realized), holding **`INR 80.0 L` fixed**.
+  - **Headline Break-Evens:** `78.3%` for `1,200 u/day` (`80.0%` OEE); `19.2%` whole-programme incl. WC; `29.9%` whole-programme OpEx-only; **`93.0%` winding-only 3-yr (no WC)** (`+INR 5.99 L` NPV at 100%, `2.28 yr` PB; `59.7%` over 5 yrs).
+- **Option C (`INR 4.5 Cr`) incl. vs. excl. logistics savings:**
+  - `C1–C6` **credit Option C with the SAME `INR 84.24 L/yr` logistics/claims savings** (`C1` `-127.6 L`, `C2` `-101.8 L`, `C3` `+122.4 L`, `C4` `+47.6 L`, `C5` `+175.3 L`, `C6` `+229.6 L`).
+  - `C7–C12` **exclude logistics/claims** (winding-only OpEx `39.96 L/yr`): **every case is negative** (`C7` `-380.8 L`, `C8` `-300.6 L`, `C9` `-247.7 L`, `C10` `-156.6 L`, `C11` `-23.5 L`, `C12` `-205.0 L`).
 
 ---
 

@@ -2,7 +2,7 @@
 
 **Document Owner:** Operations Turnaround & PMO Steering Committee  
 **Scope:** Pune (Chakan) Plant · 3 RDCs (Bengaluru, Hyderabad, Ahmedabad) · 60 Distributors  
-**Capital Decision:** `INR 80.0 Lakh` (16-Week Turnaround) vs. `INR 4.5 Cr` (`INR 450.0 L`) New Line  
+**Capital Decision:** `INR 80.0 Lakh` (**Whole Turnaround Programme**) vs. **Winding-Only Case** vs. `INR 4.5 Cr` (`INR 450.0 L`) New Line  
 **Data Caveat:** All data is **simulated** (`seed=42`). Night-shift quality/downtime variance and the Day-61 drift were **built into `src/01_generate_data.py`**. All "after" / post-project metrics are **`assumed target`** planning inputs, not observed results.
 
 ---
@@ -11,22 +11,24 @@
 
 ApexMotion targets `30,000 units/month` (`1,200 units/day`, `45.0 sec` Takt) across 15 SKUs. At the simulated **Stator Winding & Varnishing (S2)** bottleneck, good output sits at **`925 units/day`** (`61.7%` OEE), below demand.
 
-Before approving `INR 80.0 L` or `INR 4.5 Cr`, we test **what share of the assumed gains must actually materialize** (keeping the **full `INR 80.0 L` cost fixed** and scaling A, P, Q, OpEx, and WC release consistently):
+Before approving `INR 80.0 L` or `INR 4.5 Cr`, note that **`67.8%` (`INR 84.24 L/yr`)** of the **whole turnaround programme's** `INR 124.20 L/yr` recurring OpEx savings comes from **freight, milk-run, claims & reverse logistics**, and only **`32.2%` (`INR 39.96 L/yr`)** comes from **winding-only OT (`8.28 L/yr`) and scrap/rework (`31.68 L/yr`)**:
 
-| Break-Even Check | Minimum Share of Assumed Gains | Winding OEE | Note |
+| Break-Even Check (Full `INR 80.0 L` Cost) | Minimum Share of Assumed Gains | Winding OEE | Note |
 | :--- | :---: | :---: | :--- |
 | **Hit `1,200 good units/day`** | **`78.3%`** | **`80.0%`** | `75%` (`1,187.6 u/d`) still falls `12 u/d` short |
-| **Positive 3-Yr NPV (incl. 75% WC)** | **`19.2%`** | **`66.0%`** | Pre-tax @12% WACC, full `INR 80.0 L` cost |
-| **Positive 3-Yr NPV (OpEx only, ex-WC)** | **`29.9%`** | **`68.4%`** | Zero one-time working-capital credit |
+| **Whole turnaround programme 3-Yr NPV > 0 (incl. 75% WC)** | **`19.2%`** | **`66.0%`** | Incl. freight, milk-run, claims & WC release |
+| **Whole turnaround programme 3-Yr NPV > 0 (OpEx only)** | **`29.9%`** | **`68.4%`** | Incl. freight, milk-run & claims; zero WC credit |
+| **Winding-only 3-Yr NPV > 0 (no logistics, no WC)** | **`93.0%`** | **`83.8%`** | `100%` NPV is only **`+INR 5.99 L`** (`2.28 yr` PB) |
+| **Winding-only 5-Yr NPV > 0 (no logistics, no WC)** | **`59.7%`** | **`75.4%`** | `100%` 5-Yr NPV is `+INR 54.06 L` |
 
 ### Sensitivity Table (`INR 80.0 L` Fixed Year-0 Cost, 12% WACC)
-| Gain Share | OEE | Good u/day | OpEx L/yr | WC Realized (75%) | NPV incl. WC | Payback | NPV ex-WC | Payback ex-WC |
-| :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| `0%` | `61.69%` | `925.3` | `0.00` | `0.0` | `-80.00 L` | `> 3 yr` | `-80.00 L` | `> 3 yr` |
-| `25%` | `67.26%` | `1,009.0` | `31.05` | `43.3` | `+24.07 L` | `1.63 yr` | `-13.19 L` | `2.86 yr` |
-| `50%` | `73.09%` | `1,096.4` | `62.10` | `86.6` | `+128.15 L` | `0.78 yr` | `+53.63 L` | `1.57 yr` |
-| `75%` | `79.17%` | `1,187.6` | `93.15` | `129.8` | `+232.22 L` | `0.52 yr` | `+120.44 L` | `1.14 yr` |
-| `100%` | `85.52%` | `1,282.8` | `124.20` | `173.1` | `+336.29 L` | `0.39 yr` | `+187.26 L` | `0.89 yr` |
+| Gain Share | OEE | Good u/day | Whole NPV incl. WC | Whole NPV ex-WC | Winding-Only OpEx | Winding-Only 3Y NPV (no WC) | Winding PB |
+| :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| `0%` | `61.69%` | `925.3` | `-80.00 L` | `-80.00 L` | `0.00 L/yr` | `-80.00 L` | `> 3 yr` |
+| `25%` | `67.26%` | `1,009.0` | `+24.07 L` (`1.63 yr`) | `-13.19 L` (`2.86 yr`) | `9.99 L/yr` | `-58.50 L` | `> 3 yr` |
+| `50%` | `73.09%` | `1,096.4` | `+128.15 L` (`0.78 yr`) | `+53.63 L` (`1.57 yr`) | `19.98 L/yr` | `-37.01 L` | `> 3 yr` |
+| `75%` | `79.17%` | `1,187.6` | `+232.22 L` (`0.52 yr`) | `+120.44 L` (`1.14 yr`) | `29.97 L/yr` | `-15.51 L` | `2.95 yr` |
+| `100%` | `85.52%` | `1,282.8` | `+336.29 L` (`0.39 yr`) | `+187.26 L` (`0.89 yr`) | `39.96 L/yr` | **`+5.99 L`** | **`2.28 yr`** |
 
 ---
 
@@ -34,12 +36,10 @@ Before approving `INR 80.0 L` or `INR 4.5 Cr`, we test **what share of the assum
 
 1. **Industrial Engineering (Winding Bottleneck):** S2 effective cycle time is **`58.4 s/unit`** (vs. `45.0 s` Takt). Typed **`assumed target`** inputs: SMED `40.0 → 15.0 min`, breakdowns `47.0 → 18.0 min/shift`, minor stops `30.9 → 10.0 min/shift`, speed loss `12% → 4%`, rejects `5% → 1.5%` → projects `85.5%` OEE / `1,283 u/day`. Manual **RPW re-balancing** models **`6 → 5` stations** (`62.4% → 86.8%` efficiency).
 2. **Additional Simulated Diagnostics (Secondary):** Ops SPC/ANOVA shows Night rejects `6.09%` vs. Day `4.06%` (`p = 3.08e-11`, **built into generator**). FMEA avg RPN `198.9 → 40.8` *(assumed target)*. SC projects C2C `40 → 18 d` *(assumed target; `INR 230.8 L` WC release at 100%)*. Logistics projects OTIF `79.4% → 95.7%` and cube util `68.7% → 89%` *(assumed targets)*; cube-out at `175` cases, PTL break-even `128` cases.
-3. **Fair Test of `INR 4.5 Cr` Line (Option C):** The original 3-yr comparison (`B: +336.3 L` vs. `C: -127.6 L`) excluded WC release from C, gave C zero residual value, and included unbacked `+38/+52 L` add-ons. Under fair tests:
-   - **Equal WC & OpEx (3-yr, no add-ons):** `B +336.3 L` vs. `C -101.8 L`.
-   - **Equal WC + 70% Y3 Residual (`INR 315 L`, 10-yr life):** `B +336.3 L` vs. **`C +122.4 L`**.
-   - **5-yr Equal (no residual / 50% residual):** `B +485.7 L` vs. `C +47.6 L` / **`C +175.3 L`**.
-   - **Orig. Upside + Eq. WC + 70% Residual:** `B +336.3 L` vs. **`C +229.6 L`**.
-   - Option C needs **`+INR 161.5 L/yr`** extra margin in Y2–Y5 (5-yr equal, no residual) to tie Option B. **Recommendation:** Execute Option B first; gate Option C on real post-turnaround demand exceeding ~`1,283 u/day`.
+3. **Fair Test of `INR 4.5 Cr` Line (Option C — Incl. vs. Excl. Logistics Savings):** In `C1–C6`, Option C is **credited with the exact same `INR 84.24 L/yr` logistics/claims savings** as the whole turnaround programme. In `C7–C12`, those logistics/claims savings are removed (winding-only OpEx = `INR 39.96 L/yr`):
+   - **Incl. logistics (`C1–C6`):** Orig 3-yr `C -127.6 L` vs. `B +336.3 L`; Equal WC + 70% Y3 residual `C +122.4 L`; 5-yr + 50% residual `C +175.3 L` (`B +485.7 L`); Orig upside + Eq. WC + 70% res. `C +229.6 L`.
+   - **Excl. logistics (`C7–C12`, winding-only):** **Every Option C case is NPV-negative:** no WC/res `-380.8 L`; orig add-ons `-300.6 L`; +75% WC `-247.7 L`; +70% Y3 res `-156.6 L`; +75% WC + 70% res **`-23.5 L`**; 5-yr + 50% res `-205.0 L`.
+   - **Recommendation:** Do **not** justify either option on winding savings alone over 3 years. Execute the **whole turnaround programme** (`INR 80 L`, tracking both winding OEE ≥ `80.0%` AND freight/milk-run/DIO savings) first; gate Option C on real demand exceeding ~`1,283 u/day`.
 
 ---
 

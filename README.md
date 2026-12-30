@@ -10,17 +10,21 @@
 
 At ApexMotion's Pune (Chakan) plant (`30,000 units/month` = `1,200 units/day`, 2 shifts × 7.5 net hr/shift, **Takt Time = `45.0 sec/unit`**), the **Stator Winding & Varnishing (S2)** station stalls good output at **`925 units/day`** (`61.7%` OEE: `73.8%` Availability × `88.0%` Performance × `95.0%` Quality; effective cycle time **`58.4 s/unit`** vs. `45.0 s` Takt).
 
-Management's proposed reflex is an **`INR 4.5 Cr` (`INR 450.0 L`)** new Winding & Assembly line. This study evaluates executing a **16-week, `INR 80.0 L` turnaround** first (SMED tooling, TPM, Poka-Yoke, and RPW line re-balancing) and tests **how much of the assumed gains must actually materialize** before committing capital.
+Management's proposed reflex is an **`INR 4.5 Cr` (`INR 450.0 L`)** new Winding & Assembly line. This study evaluates executing a **16-week, `INR 80.0 L` whole turnaround programme** first (combining shopfloor SMED/TPM/Poka-Yoke/RPW re-balancing **plus** ABC racking, daily Pune milk-run, fixed FTL dispatch calendars, and claims reduction) — and separately isolates the **winding-only case** (overtime, scrap & rework savings only, no logistics/claims, no working-capital release, full `INR 80.0 L` cost).
+
+> **Important Scope Split:** Of the whole turnaround programme's **`INR 124.20 L/yr`** recurring OpEx savings *(100% assumed target)*, **`67.8%` (`INR 84.24 L/yr`)** comes from **freight, milk-run, claims & reverse logistics**, and only **`32.2%` (`INR 39.96 L/yr`)** comes from **winding-only OT (`INR 8.28 L/yr`) and scrap/rework (`INR 31.68 L/yr`)**. Working-capital release (`INR 230.8 L`, 75% realized in Y1/Y2) is also programme-level, not winding-only.
 
 ### Headline Break-Even Findings (Full `INR 80.0 L` Cost Held Fixed)
 
 | Decision Question | Minimum Share of Assumed Gains Required | Corresponding Winding OEE | Good Output / Note |
 | :--- | :---: | :---: | :--- |
 | **Hit `1,200 good units/day` demand** | **`78.3%`** | **`80.0%`** | `75%` realization (`1,187.6 u/d`) falls **12 u/day short** |
-| **Achieve positive 3-Yr NPV (incl. 75% WC release)** | **`19.2%`** | **`66.0%`** | `989 u/day`, @12% WACC, full `INR 80.0 L` cost |
-| **Achieve positive 3-Yr NPV (OpEx savings only, ex-WC)** | **`29.9%`** | **`68.4%`** | `1,026 u/day`, zero working-capital credit |
+| **Whole turnaround programme 3-Yr NPV > 0 (incl. 75% WC)** | **`19.2%`** | **`66.0%`** | Includes freight, milk-run, claims & WC release (@12% WACC) |
+| **Whole turnaround programme 3-Yr NPV > 0 (OpEx only, ex-WC)** | **`29.9%`** | **`68.4%`** | Includes freight, milk-run & claims; zero WC credit |
+| **Winding-only 3-Yr NPV > 0 (no logistics, no WC)** | **`93.0%`** | **`83.8%`** | `1,257 u/d`; 100% NPV is only **`+INR 5.99 L`** (`2.28 yr` PB) |
+| **Winding-only 5-Yr NPV > 0 (no logistics, no WC)** | **`59.7%`** | **`75.4%`** | `1,131 u/d`; 100% 5-Yr NPV is `+INR 54.06 L` |
 
-*Takeaway:* Financially, the `INR 80.0 L` turnaround clears its 12% hurdle even if less than **one-third** of the assumed gains materialize (`29.9%` OpEx-only; `19.2%` including proportional working-capital release). Operationally, however, **deferring capacity expansion requires hitting at least `78.3%` of the assumed OEE gains** (`80.0%` OEE) — making execution discipline on SMED, TPM, and quality the deciding risk.
+*Takeaway:* The **whole turnaround programme** clears its 12% hurdle easily (`19.2%` incl. WC; `29.9%` OpEx-only) because bundled freight/milk-run/claims savings and working-capital release carry most of the financial return. **On winding scrap, rework, and overtime alone over 3 years, the `INR 80.0 L` spend barely breaks even (`+INR 5.99 L` NPV at 100%, `93.0%` break-even share)** — and deferring capacity expansion still requires at least **`78.3%`** of assumed OEE gains (`80.0%` OEE).
 
 ---
 
@@ -45,45 +49,57 @@ Management's proposed reflex is an **`INR 4.5 Cr` (`INR 450.0 L`)** new Winding 
 
 ## Gain-Share Sensitivity Analysis (Full `INR 80.0 L` Cost)
 
-All related benefits — Availability, Performance, Quality, recurring OpEx savings (`INR 124.2 L/yr` at 100% assumed target), and working-capital release (`INR 230.8 L` at 100% assumed target; **75% realized** as `50%` in Year 1 + `25%` in Year 2) — are scaled linearly together from `0%` to `100%`. Year-0 cost stays fixed at the **full `INR 80.0 L`**. Source: [outputs/results/fin_sensitivity_table.csv](outputs/results/fin_sensitivity_table.csv) and Excel tab `Sensitivity_Capex_Tests`.
+All related benefits — Availability, Performance, Quality, **whole turnaround programme** recurring OpEx (`INR 124.20 L/yr`: `INR 39.96 L/yr` winding-only + `INR 84.24 L/yr` logistics/claims), and working-capital release (`INR 230.8 L` at 100% assumed target; **75% realized** as `50%` in Year 1 + `25%` in Year 2) — are scaled linearly together from `0%` to `100%`. Year-0 cost stays fixed at the **full `INR 80.0 L`**. Source: [outputs/results/fin_sensitivity_table.csv](outputs/results/fin_sensitivity_table.csv) and Excel tab `Sensitivity_Capex_Tests`.
 
-| Gain Share | Winding OEE | Good Units / Day | OpEx Saving (`INR L/yr`) | WC Realized 75% (`INR L`) | 3-Yr NPV incl. WC (`INR L`) | Payback (incl. WC) | 3-Yr NPV OpEx-Only (`INR L`) | Payback (ex-WC) |
+| Gain Share | OEE | Good u/day | Whole OpEx (`L/yr`) | Whole 3Y NPV incl. WC | Whole 3Y NPV ex-WC | Winding-Only OpEx (`L/yr`) | Winding-Only 3Y NPV (no WC) | Winding-Only 3Y PB |
 | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **`0%`** | `61.69%` | `925.3` | `0.00` | `0.0` | `-80.00` | `> 3 yr` | `-80.00` | `> 3 yr` |
-| **`25%`** | `67.26%` | `1,009.0` | `31.05` | `43.3` | `+24.07` | `1.63 yr` | `-13.19` | `2.86 yr` |
-| **`50%`** | `73.09%` | `1,096.4` | `62.10` | `86.6` | `+128.15` | `0.78 yr` | `+53.63` | `1.57 yr` |
-| **`75%`** | `79.17%` | `1,187.6` | `93.15` | `129.8` | `+232.22` | `0.52 yr` | `+120.44` | `1.14 yr` |
-| **`100%`** | `85.52%` | `1,282.8` | `124.20` | `173.1` | `+336.29` | `0.39 yr` | `+187.26` | `0.89 yr` |
+| **`0%`** | `61.69%` | `925.3` | `0.00` | `-80.00` | `-80.00` | `0.00` | `-80.00` | `> 3 yr` |
+| **`25%`** | `67.26%` | `1,009.0` | `31.05` | `+24.07` (`1.63 yr`) | `-13.19` (`2.86 yr`) | `9.99` | `-58.50` | `> 3 yr` |
+| **`50%`** | `73.09%` | `1,096.4` | `62.10` | `+128.15` (`0.78 yr`) | `+53.63` (`1.57 yr`) | `19.98` | `-37.01` | `> 3 yr` |
+| **`75%`** | `79.17%` | `1,187.6` | `93.15` | `+232.22` (`0.52 yr`) | `+120.44` (`1.14 yr`) | `29.97` | `-15.51` | `2.95 yr` |
+| **`100%`** | `85.52%` | `1,282.8` | `124.20` | `+336.29` (`0.39 yr`) | `+187.26` (`0.89 yr`) | `39.96` | **`+5.99`** | **`2.28 yr`** |
 
-*Note:* All cash flows are **pre-tax, unlevered** at **12% WACC**. Year-1 OpEx realization is ramped at **`72%`**, Years 2–3 at **`100%`**.
+*Note:* All cash flows are **pre-tax, unlevered** at **12% WACC**. Year-1 OpEx realization is ramped at **`72%`**, Years 2–3 at **`100%`**. *(5-year winding-only NPV without WC is `+INR 54.06 L` at 100%, `-INR 12.97 L` at 50%, `+INR 20.54 L` at 75%.)*
 
 ---
 
-## Is the `INR 4.5 Cr` Line Compared Fairly? (Assumptions Audit & 6 Stress Tests)
+## Is the `INR 4.5 Cr` Line Compared Fairly? (Incl. vs. Excl. Logistics Savings)
 
-### Assumptions Previously Baked into Option C (`INR 450.0 L` New Line)
-Auditing [src/08_financial_bridge_and_excel.py](src/08_financial_bridge_and_excel.py) showed that the original 3-year baseline comparison was **asymmetric against Option C**:
-1. **Working-capital omission:** Credited `75%` of the `INR 230.8 L` WC release (`INR 173.1 L`) to Option B (`INR 80 L`), while giving **`INR 0`** to Option C.
-2. **Zero residual value:** Charged `100%` of `INR 450 L` upfront in Year 0 with **`INR 0` salvage/residual value** after only 3 years of a typical ~10-year equipment life.
-3. **Unbacked typed-in upside:** Added `1.18×` OpEx + `INR 38.0 L` (Year 2) and `1.25×` OpEx + `INR 52.0 L` (Year 3) with **no underlying demand-growth model**.
-4. **Build-time lag:** Year 1 credited `25%` of OpEx savings to Option C (12-month build) vs. `72%` to Option B (16-week turnaround).
-5. **Pre-tax unlevered basis:** Depreciation tax shields and extra ongoing maintenance on the new line are excluded consistently across Options A, B, and C.
+### Assumptions Audited in Option C (`INR 450.0 L` New Line)
+1. **Shared logistics savings:** In **Cases C1–C6**, Option C is **credited with the exact same `INR 84.24 L/yr` freight, milk-run, claims & reverse-logistics savings** as the whole turnaround programme. **Cases C7–C12** strip out those logistics/claims savings to judge both options on **winding-only OpEx (`INR 39.96 L/yr`)**.
+2. **Working-capital omission in C1:** Original C1 credited `75%` of the `INR 230.8 L` WC release (`INR 173.1 L`) to Option B while giving **`INR 0`** to Option C.
+3. **Zero residual value in C1/C2:** Charged `100%` of `INR 450 L` upfront with **`INR 0` residual value** after only 3 years of a typical ~10-year equipment life.
+4. **Unbacked typed-in upside in C1/C6/C8:** Added `1.18×` OpEx + `INR 38.0 L` (Y2) and `1.25×` OpEx + `INR 52.0 L` (Y3) with **no underlying demand-growth model**.
+5. **Build-time lag & pre-tax basis:** Year 1 credits `25%` of OpEx savings to Option C (12-mo build) vs. `72%` to Option B (16-wk turnaround). Pre-tax, unlevered @12% WACC.
 
-### 6-Case Fair Comparison (Pre-Tax, 12% WACC, `INR Lakh`)
+### 12-Case Capex Stress Test (`INR Lakh`, 12% WACC)
 Source: [outputs/results/fin_capex_fairness_tests.csv](outputs/results/fin_capex_fairness_tests.csv).
 
-| Case | Horizon | Option B (`INR 80 L`) NPV | Option C (`INR 4.5 Cr`) NPV | Spread (`B − C`) | What Changed |
-| :--- | :---: | :---: | :---: | :---: | :--- |
-| **C1. Original 3-yr** *(asymmetric)* | `3 yr` | `+336.3` | `-127.6` | `+463.9` | Original coded case (no WC/residual on C; includes `+38/+52 L` add-ons) |
-| **C2. Equal WC & OpEx** | `3 yr` | `+336.3` | `-101.8` | `+438.1` | Removes arbitrary add-ons; gives C same 75% WC (delayed 1 yr for build) |
-| **C3. +70% Y3 Residual on C** | `3 yr` | `+336.3` | **`+122.4`** | `+213.9` | Straight-line residual on C (`7/10 × 450 = INR 315 L`); B kept at `INR 0` |
-| **C4. 5-yr Horizon (no resid.)** | `5 yr` | `+485.7` | `+47.6` | `+438.1` | Equal recurring OpEx & 75% WC over 5 years; no residual credit |
-| **C5. 5-yr + 50% Residual on C** | `5 yr` | `+485.7` | **`+175.3`** | `+310.4` | 5-yr horizon + straight-line residual on C (`5/10 × 450 = INR 225 L`) |
-| **C6. Orig. Upside + Eq. WC + 70% Res.** | `3 yr` | `+336.3` | **`+229.6`** | `+106.7` | Most favorable case for C (keeps `+38/+52 L` & `1.18×/1.25×` + WC + residual) |
+**Part A — Crediting Option C with the SAME `INR 84.24 L/yr` Logistics/Claims Savings (`C1–C6`):**
 
-**What the fair tests show:**
-- Once WC release and residual life are treated fairly, **the `INR 4.5 Cr` line is *not* NPV-negative** (`+122.4 L` to `+229.6 L` in C3/C5/C6). Earlier negative NPV (`-127.6 L`) was largely an artifact of the 3-year cutoff.
-- However, **Option B (`INR 80 L`) still projects a higher NPV in all 6 cases** (`+106.7 L` to `+463.9 L` spread). For Option C to tie Option B purely on cash flow, extra capacity would need to generate **`+INR 161.5 L/yr`** of incremental contribution margin in Years 2–5 (5-yr equal, no residual) or **`+INR 290.3 L/yr`** in Years 2–3 (3-yr equal WC). *Bottom line:* Sequence Option B first; trigger Option C if sustained demand grows past the ~`1,283 u/day` ceiling.
+| Case | Horizon | Opt B Whole Prog. (`INR 80 L`) NPV | Opt C (`INR 4.5 Cr`) NPV | Spread (`B − C`) | What Changed |
+| :--- | :---: | :---: | :---: | :---: | :--- |
+| **C1. Original 3-yr** *(asymmetric)* | `3 yr` | `+336.3` | `-127.6` | `+463.9` | Original coded case (no WC/residual on C; `+38/+52 L` add-ons) |
+| **C2. Equal WC & OpEx** | `3 yr` | `+336.3` | `-101.8` | `+438.1` | Removes add-ons; gives C same 75% WC (delayed 1 yr for build) |
+| **C3. +70% Y3 Residual on C** | `3 yr` | `+336.3` | **`+122.4`** | `+213.9` | Straight-line Y3 residual on C (`INR 315 L`); B residual = `0` |
+| **C4. 5-yr Horizon (no resid.)** | `5 yr` | `+485.7` | `+47.6` | `+438.1` | Equal whole-programme OpEx & 75% WC over 5 yrs; no residual |
+| **C5. 5-yr + 50% Residual on C** | `5 yr` | `+485.7` | **`+175.3`** | `+310.4` | 5-yr horizon + straight-line Y5 residual on C (`INR 225 L`) |
+| **C6. Orig. Upside + Eq. WC + 70% Res.** | `3 yr` | `+336.3` | **`+229.6`** | `+106.7` | Most favorable C w/ logistics (`1.18×/+38`, `1.25×/+52` + WC + res.) |
+
+**Part B — WITHOUT Logistics/Claims Savings (Winding-Only OpEx = `INR 39.96 L/yr`, `C7–C12`):**
+
+| Case | Horizon | Opt B Winding-Only (`INR 80 L`) NPV | Opt C ex-Logistics (`INR 4.5 Cr`) NPV | Spread (`B − C`) | What Changed |
+| :--- | :---: | :---: | :---: | :---: | :--- |
+| **C7. No Log., No WC, No Resid.** | `3 yr` | `+6.0` | **`-380.8`** | `+386.8` | Pure winding-only OpEx (`OT + scrap/rework`), no WC/residual |
+| **C8. No Log., Orig Add-Ons** | `3 yr` | `+6.0` | **`-300.6`** | `+306.6` | Winding-only OpEx; C keeps `1.18×/+38`, `1.25×/+52` add-ons |
+| **C9. No Log., +75% WC on C** | `3 yr` | `+6.0` | **`-247.7`** | `+253.7` | Winding-only OpEx; C credited 75% WC (B: no WC) |
+| **C10. No Log., +70% Y3 Resid. on C** | `3 yr` | `+6.0` | **`-156.6`** | `+162.6` | Winding-only OpEx, no WC; C gets `INR 315 L` residual |
+| **C11. No Log., +75% WC + 70% Resid.** | `3 yr` | `+6.0` | **`-23.5`** | `+29.5` | Even w/ WC + residual, C stays negative without logistics savings |
+| **C12. No Log., 5-yr + 50% Resid.** | `5 yr` | `+54.1` | **`-205.0`** | `+259.1` | 5-yr winding-only OpEx, no WC; C gets `INR 225 L` residual |
+
+**Bottom line:**
+- **Without logistics/claims savings, Option C is NPV-negative in ALL 6 cases (`-INR 23.5 L` to `-INR 380.8 L`)**, and Option B winding-only is barely positive over 3 years (`+INR 5.99 L`, `93.0%` break-even share).
+- **With logistics/claims savings credited equally (`C1–C6`)**, Option C turns positive once residual value or a 5-year window is included (`+47.6 L` to `+229.6 L`), while the `INR 80 L` **whole turnaround programme** still projects a higher NPV in every case (needing **`+INR 161.5 L/yr`** extra Y2–Y5 margin for C to tie B over 5 years with no residual, or **`+INR 290.3 L/yr`** over Y2–Y3 on 3-yr equal WC). Sequence the **whole turnaround programme** first; gate Option C on sustained demand exceeding ~`1,283 u/day`.
 
 ![Capex Decision, Sensitivity & Fair Option C Tests](outputs/charts/07_cost_to_serve_and_capex_bridge.png)
 

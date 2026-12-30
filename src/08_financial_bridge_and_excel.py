@@ -1,31 +1,26 @@
 """
 08_financial_bridge_and_excel.py
 --------------------------------
-Financial Bridge, Sensitivity Analysis, Fair Capex Tests & 9-Tab Excel Scorecard:
+Financial Bridge, Sensitivity Analysis, Winding-Only & Fair Capex Tests,
+and 9-Tab Excel Scorecard:
   1. Cost-to-Serve Waterfall (INR/unit): Baseline -> Assumed Target
+     Clearly splits Recurring OpEx Savings into:
+       - Winding-Only (OT + scrap/rework): INR 39.96 L/yr (32.2%)
+       - Logistics/Claims (FTL + milk-run + claims/reverse): INR 84.24 L/yr (67.8%)
   2. Sensitivity Analysis at 0%, 25%, 50%, 75%, 100% of assumed gains
-     (scaling A, P, Q, OpEx savings, and WC release consistently; FULL INR 80 L cost)
-     PLUS ex-WC (recurring OpEx only) check
+     (full INR 80.0 L cost held fixed at ALL percentages):
+       - Whole Turnaround Programme (incl. 75% WC release)
+       - Whole Turnaround Programme (OpEx only, ex-WC)
+       - Winding-Only Case (scrap, rework & OT only, NO WC release, 3-yr & 5-yr)
   3. Exact Break-Even Shares:
-       - Minimum share of assumed gains to reach 1,200 good units/day
-       - Minimum share for NPV > 0 (incl. 75% WC release and OpEx-only ex-WC)
+       - 1,200 good units/day (78.3%, OEE 80.0%)
+       - NPV > 0 Whole Programme incl. WC (19.2%)
+       - NPV > 0 Whole Programme OpEx-only (29.9%)
+       - NPV > 0 Winding-Only 3-yr no WC (93.0%) & 5-yr no WC (59.7%)
   4. Fair Comparison Audit for Option C (INR 4.5 Cr New Winding Line):
-       - Documents every assumption behind Option C's previously coded cash flows
-       - Tests 5 apples-to-apples cases (Original, Equal WC & OpEx, +70% Y3 residual,
-         5-yr horizon w/ and w/o 50% residual, Original upside + Eq WC + Residual)
-       - Computes break-even extra annual margin needed for C to tie B
-  5. Formatted 9-tab Excel Workbook:
-       outputs/results/ApexMotion_Master_Scorecard.xlsx
-     Tabs:
-       1. Executive_Summary
-       2. Sensitivity_Capex_Tests (live Excel formulas!)
-       3. IE_OEE_SMED_VSM
-       4. Ops_SPC_Stats
-       5. SC_ABCXYZ_MRP
-       6. Logistics_OTIF_Freight
-       7. Project_CPM_PERT
-       8. Project_EVM_Risks
-       9. Financial_Capex_Bridge
+       - Cases C1–C6 credit Option C with the SAME INR 84.24 L/yr logistics/claims savings
+       - Cases C7–C12 test Option C WITHOUT logistics/claims savings (winding-only OpEx)
+  5. 9-tab Excel Workbook: outputs/results/ApexMotion_Master_Scorecard.xlsx
   6. Chart: outputs/charts/07_cost_to_serve_and_capex_bridge.png (2x2, 300 DPI)
 """
 
@@ -55,7 +50,6 @@ BLUE = "#3B82F6"
 SLATE = "#64748B"
 BG_LIGHT = "#F8FAFC"
 
-# Excel styling primitives
 HEADER_FILL = PatternFill("solid", fgColor="1B365D")
 ALT_FILL = PatternFill("solid", fgColor="F1F5F9")
 HIGHLIGHT_FILL = PatternFill("solid", fgColor="DCFCE7")
@@ -111,10 +105,16 @@ def payback_years(cfs: list[float]) -> float | None:
     return None
 
 
-def compute_sensitivity(s: dict, opex100: float, wc100: float, wacc: float = 0.12) -> dict:
+def compute_sensitivity(
+    s: dict,
+    opex100: float,
+    wind_opex100: float,
+    wc100: float,
+    wacc: float = 0.12,
+) -> dict:
     """
     Scales ALL assumed gains consistently from baseline (f=0) to assumed target (f=1),
-    keeping the FULL INR 80.0 L Year-0 investment.
+    keeping the FULL INR 80.0 L Year-0 investment fixed at every level.
     """
     ie = s["ie"]["oee"]
     a0 = ie["baseline_availability_pct"] / 100.0
@@ -123,7 +123,7 @@ def compute_sensitivity(s: dict, opex100: float, wc100: float, wacc: float = 0.1
     p1 = ie["post_performance_pct"] / 100.0
     q0 = ie["baseline_quality_pct"] / 100.0
     q1 = ie["post_quality_pct"] / 100.0
-    max_units_day = (ie["available_min_per_shift"] * 2.0 * 60.0) / ie["ideal_ct_sec"]  # 1,500 u/day
+    max_units_day = (ie["available_min_per_shift"] * 2.0 * 60.0) / ie["ideal_ct_sec"]
 
     def eval_at(f: float) -> dict:
         a = a0 + f * (a1 - a0)
@@ -131,20 +131,28 @@ def compute_sensitivity(s: dict, opex100: float, wc100: float, wacc: float = 0.1
         q = q0 + f * (q1 - q0)
         oee = a * p * q
         good = max_units_day * oee
+
+        # Whole Turnaround Programme (includes freight, milk-run, claims/reverse + WC release)
         opex = opex100 * f
         wc = wc100 * f
-        # Same ramp as baseline Option B: 72% OpEx in Y1, 100% Y2/Y3; WC 50% Y1 + 25% Y2 (=75% total)
-        y1 = opex * 0.72 + wc * 0.50
-        y2 = opex + wc * 0.25
-        y3 = opex
-        cfs = [-80.0, y1, y2, y3]
-        npv = npv_calc(cfs, wacc)
-        pb = payback_years(cfs)
+        cfs_wc = [-80.0, opex * 0.72 + wc * 0.50, opex + wc * 0.25, opex]
+        npv_wc = npv_calc(cfs_wc, wacc)
+        pb_wc = payback_years(cfs_wc)
 
-        # Ex-WC sensitivity (recurring OpEx savings only, zero one-time WC credit)
+        # Whole Turnaround Programme (OpEx only, zero WC credit)
         cfs_ex = [-80.0, opex * 0.72, opex, opex]
         npv_ex = npv_calc(cfs_ex, wacc)
         pb_ex = payback_years(cfs_ex)
+
+        # Winding-Only Case (scrap, rework & OT savings ONLY; NO logistics/claims, NO WC, full 80L cost)
+        w_opex = wind_opex100 * f
+        cfs_wind_3y = [-80.0, w_opex * 0.72, w_opex, w_opex]
+        npv_wind_3y = npv_calc(cfs_wind_3y, wacc)
+        pb_wind_3y = payback_years(cfs_wind_3y)
+
+        cfs_wind_5y = [-80.0, w_opex * 0.72, w_opex, w_opex, w_opex, w_opex]
+        npv_wind_5y = npv_calc(cfs_wind_5y, wacc)
+
         return {
             "gain_share_pct": round(f * 100.0, 1),
             "availability_pct": round(a * 100.0, 2),
@@ -153,18 +161,22 @@ def compute_sensitivity(s: dict, opex100: float, wc100: float, wacc: float = 0.1
             "oee_pct": round(oee * 100.0, 2),
             "good_units_day": round(good, 1),
             "annual_opex_saving_lakh": round(opex, 2),
+            "winding_only_opex_lakh": round(w_opex, 2),
             "wc_release_100_lakh": round(wc, 1),
             "wc_realized_75_lakh": round(wc * 0.75, 1),
             "capex_lakh": 80.0,
-            "npv_incl_wc_lakh": round(npv, 2),
-            "payback_incl_wc_yrs": pb,
+            "npv_incl_wc_lakh": round(npv_wc, 2),
+            "payback_incl_wc_yrs": pb_wc,
             "npv_ex_wc_lakh": round(npv_ex, 2),
             "payback_ex_wc_yrs": pb_ex,
+            "wind_only_npv_3y_lakh": round(npv_wind_3y, 2),
+            "wind_only_payback_3y_yrs": pb_wind_3y,
+            "wind_only_npv_5y_lakh": round(npv_wind_5y, 2),
         }
 
     grid = [eval_at(pct / 100.0) for pct in (0, 25, 50, 75, 100)]
 
-    # Exact break-even share for 1,200 good units/day (closed-form bisection, zero solver deps)
+    # Exact break-even share for 1,200 good units/day (closed-form bisection)
     lo, hi = 0.0, 1.0
     for _ in range(60):
         mid = (lo + hi) / 2.0
@@ -175,11 +187,16 @@ def compute_sensitivity(s: dict, opex100: float, wc100: float, wacc: float = 0.1
     f_1200 = (lo + hi) / 2.0
     ev_1200 = eval_at(f_1200)
 
-    # Exact break-even share for NPV = 0 (strictly linear in f!)
-    pv_100_incl = eval_at(1.0)["npv_incl_wc_lakh"] + 80.0
-    pv_100_ex = eval_at(1.0)["npv_ex_wc_lakh"] + 80.0
-    f_npv_incl = 80.0 / pv_100_incl
-    f_npv_ex = 80.0 / pv_100_ex
+    # Exact linear break-even shares for NPV > 0
+    pv100_wc = eval_at(1.0)["npv_incl_wc_lakh"] + 80.0
+    pv100_ex = eval_at(1.0)["npv_ex_wc_lakh"] + 80.0
+    pv100_wind_3y = eval_at(1.0)["wind_only_npv_3y_lakh"] + 80.0
+    pv100_wind_5y = eval_at(1.0)["wind_only_npv_5y_lakh"] + 80.0
+
+    f_wc = 80.0 / pv100_wc
+    f_ex = 80.0 / pv100_ex
+    f_w3 = 80.0 / pv100_wind_3y
+    f_w5 = 80.0 / pv100_wind_5y
 
     return {
         "table_0_to_100": grid,
@@ -187,108 +204,190 @@ def compute_sensitivity(s: dict, opex100: float, wc100: float, wacc: float = 0.1
             "min_share_1200_uday_pct": round(f_1200 * 100.0, 1),
             "oee_at_1200_uday_pct": ev_1200["oee_pct"],
             "npv_at_1200_uday_lakh": ev_1200["npv_incl_wc_lakh"],
-            "min_share_npv_pos_incl_wc_pct": round(f_npv_incl * 100.0, 1),
-            "oee_at_npv_pos_incl_wc_pct": eval_at(f_npv_incl)["oee_pct"],
-            "good_at_npv_pos_incl_wc_uday": eval_at(f_npv_incl)["good_units_day"],
-            "min_share_npv_pos_ex_wc_pct": round(f_npv_ex * 100.0, 1),
-            "oee_at_npv_pos_ex_wc_pct": eval_at(f_npv_ex)["oee_pct"],
-            "good_at_npv_pos_ex_wc_uday": eval_at(f_npv_ex)["good_units_day"],
+            "min_share_npv_pos_incl_wc_pct": round(f_wc * 100.0, 1),
+            "oee_at_npv_pos_incl_wc_pct": eval_at(f_wc)["oee_pct"],
+            "good_at_npv_pos_incl_wc_uday": eval_at(f_wc)["good_units_day"],
+            "min_share_npv_pos_ex_wc_pct": round(f_ex * 100.0, 1),
+            "oee_at_npv_pos_ex_wc_pct": eval_at(f_ex)["oee_pct"],
+            "good_at_npv_pos_ex_wc_uday": eval_at(f_ex)["good_units_day"],
+            "min_share_wind_only_3y_npv_pos_pct": round(f_w3 * 100.0, 1),
+            "oee_at_wind_only_3y_npv_pos_pct": eval_at(f_w3)["oee_pct"],
+            "good_at_wind_only_3y_npv_pos_uday": eval_at(f_w3)["good_units_day"],
+            "min_share_wind_only_5y_npv_pos_pct": round(f_w5 * 100.0, 1),
+            "wind_only_3y_npv_100_lakh": eval_at(1.0)["wind_only_npv_3y_lakh"],
+            "wind_only_3y_payback_100_yrs": eval_at(1.0)["wind_only_payback_3y_yrs"],
+            "wind_only_5y_npv_100_lakh": eval_at(1.0)["wind_only_npv_5y_lakh"],
         },
         "fine_curve": {
             "shares": [round(x, 1) for x in np.linspace(0, 100, 101)],
             "good_units": [eval_at(x / 100.0)["good_units_day"] for x in np.linspace(0, 100, 101)],
             "npv_incl_wc": [eval_at(x / 100.0)["npv_incl_wc_lakh"] for x in np.linspace(0, 100, 101)],
             "npv_ex_wc": [eval_at(x / 100.0)["npv_ex_wc_lakh"] for x in np.linspace(0, 100, 101)],
+            "npv_wind_3y": [eval_at(x / 100.0)["wind_only_npv_3y_lakh"] for x in np.linspace(0, 100, 101)],
         },
     }
 
 
-def compute_fair_capex_tests(opex100: float, wc100: float, wacc: float = 0.12) -> dict:
+def compute_fair_capex_tests(
+    opex100: float,
+    wind_opex100: float,
+    wc100: float,
+    wacc: float = 0.12,
+) -> dict:
     """
-    Tests whether Option C (INR 4.5 Cr new line) was compared fairly against Option B (INR 80 L).
-    All cash flows are pre-tax, unlevered, INR Lakh.
+    Tests Option C (INR 4.5 Cr new line) vs. Option B (INR 80 L whole turnaround programme)
+    AND separately tests Option C & Option B WITHOUT logistics/claims savings (winding-only OpEx).
+    Pre-tax, unlevered cash flows (@12% WACC), INR Lakh.
     """
+    # Whole-programme Option B cash flows
     b_3y = [-80.0, round(opex100 * 0.72 + wc100 * 0.50, 2), round(opex100 + wc100 * 0.25, 2), round(opex100, 2)]
-    c_orig = [-450.0, round(opex100 * 0.25, 2), round(opex100 * 1.18 + 38.0, 2), round(opex100 * 1.25 + 52.0, 2)]
-
-    # Case 2: Equal WC release (75%, delayed 1 yr for C due to 12-mo build) & equal OpEx (no arbitrary +38/+52 or 1.18/1.25)
-    c_eq_3y = [-450.0, round(opex100 * 0.25, 2), round(opex100 + wc100 * 0.50, 2), round(opex100 + wc100 * 0.25, 2)]
-
-    # Case 3: Equal WC & OpEx + 70% straight-line Y3 residual on C (7/10 of 10-yr useful life = INR 315 L; 0% on B)
-    c_res70_3y = [-450.0, c_eq_3y[1], c_eq_3y[2], round(c_eq_3y[3] + 315.0, 2)]
-
-    # Case 4: 5-year horizon, equal WC & OpEx, no residual (then +50% residual on C = INR 225 L)
     b_5y = b_3y + [round(opex100, 2), round(opex100, 2)]
+
+    # Winding-only Option B cash flows (no logistics/claims, no WC)
+    bw_3y = [-80.0, round(wind_opex100 * 0.72, 2), round(wind_opex100, 2), round(wind_opex100, 2)]
+    bw_5y = bw_3y + [round(wind_opex100, 2), round(wind_opex100, 2)]
+
+    # Cases C1–C6: CREDIT Option C with the SAME INR 84.24 L/yr logistics/claims savings as Option B
+    c_orig = [-450.0, round(opex100 * 0.25, 2), round(opex100 * 1.18 + 38.0, 2), round(opex100 * 1.25 + 52.0, 2)]
+    c_eq_3y = [-450.0, round(opex100 * 0.25, 2), round(opex100 + wc100 * 0.50, 2), round(opex100 + wc100 * 0.25, 2)]
+    c_res70_3y = [-450.0, c_eq_3y[1], c_eq_3y[2], round(c_eq_3y[3] + 315.0, 2)]
     c_5y_nores = c_eq_3y + [round(opex100, 2), round(opex100, 2)]
     c_5y_res50 = c_eq_3y + [round(opex100, 2), round(opex100 + 225.0, 2)]
-
-    # Case 5: Original C upside multipliers (+1.18/+38, +1.25/+52) + Equal WC + 70% Y3 residual
     c_upside_full = [-450.0, round(opex100 * 0.25, 2), round(opex100 * 1.18 + 38.0 + wc100 * 0.50, 2), round(opex100 * 1.25 + 52.0 + wc100 * 0.25 + 315.0, 2)]
 
+    # Cases C7–C12: Option C WITHOUT logistics/claims savings (winding-only OpEx = INR 39.96 L/yr)
+    cw_orig_nolog = [-450.0, round(wind_opex100 * 0.25, 2), round(wind_opex100 * 1.18 + 38.0, 2), round(wind_opex100 * 1.25 + 52.0, 2)]
+    cw_nowc_3y = [-450.0, round(wind_opex100 * 0.25, 2), round(wind_opex100, 2), round(wind_opex100, 2)]
+    cw_eqwc_3y = [-450.0, round(wind_opex100 * 0.25, 2), round(wind_opex100 + wc100 * 0.50, 2), round(wind_opex100 + wc100 * 0.25, 2)]
+    cw_nowc_res70_3y = [-450.0, cw_nowc_3y[1], cw_nowc_3y[2], round(cw_nowc_3y[3] + 315.0, 2)]
+    cw_eqwc_res70_3y = [-450.0, cw_eqwc_3y[1], cw_eqwc_3y[2], round(cw_eqwc_3y[3] + 315.0, 2)]
+    cw_nowc_5y_res50 = cw_nowc_3y + [round(wind_opex100, 2), round(wind_opex100 + 225.0, 2)]
+
     cases = [
+        # --- WITH SAME LOGISTICS/CLAIMS SAVINGS (INR 84.24 L/yr) ---
         {
-            "case_id": "C1_Original_3yr_Asymmetric",
-            "label": "1. Original 3-yr\n(as coded; no WC on C)",
+            "case_id": "C1_Original_3yr_InclLog",
+            "group": "Incl. Logistics",
             "horizon_yrs": 3,
             "b_cfs": b_3y,
             "c_cfs": c_orig,
             "b_npv_lakh": round(npv_calc(b_3y, wacc), 1),
             "c_npv_lakh": round(npv_calc(c_orig, wacc), 1),
-            "notes": "Original baseline: excludes WC release from C, no residual value, includes unbacked Y2/Y3 add-ons (+38/+52 L, 1.18x/1.25x).",
+            "notes": "Orig coded (credits C w/ same logistics savings; no WC/residual on C; +38/+52 L add-ons).",
         },
         {
-            "case_id": "C2_Equal_WC_OpEx_3yr",
-            "label": "2. Equal WC & OpEx\n(3-yr, no add-ons)",
+            "case_id": "C2_EqWC_3yr_InclLog",
+            "group": "Incl. Logistics",
             "horizon_yrs": 3,
             "b_cfs": b_3y,
             "c_cfs": c_eq_3y,
             "b_npv_lakh": round(npv_calc(b_3y, wacc), 1),
             "c_npv_lakh": round(npv_calc(c_eq_3y, wacc), 1),
-            "notes": "Removes arbitrary add-ons; gives C same 75% WC release (delayed 1 yr for 12-mo build). Still no residual value.",
+            "notes": "Same logistics + 75% WC (delayed 1 yr on C); no add-ons; no residual.",
         },
         {
-            "case_id": "C3_Equal_WC_Res70_3yr",
-            "label": "3. +70% Y3 Residual\n(3-yr, 10-yr line life)",
+            "case_id": "C3_EqWC_Res70_3yr_InclLog",
+            "group": "Incl. Logistics",
             "horizon_yrs": 3,
             "b_cfs": b_3y,
             "c_cfs": c_res70_3y,
             "b_npv_lakh": round(npv_calc(b_3y, wacc), 1),
             "c_npv_lakh": round(npv_calc(c_res70_3y, wacc), 1),
-            "notes": "Adds straight-line Year-3 residual on C (7/10 × 450 L = INR 315 L); B tooling/racking kept at INR 0 residual.",
+            "notes": "Same logistics + 75% WC + 70% Y3 residual on C (INR 315 L); B residual = 0.",
         },
         {
-            "case_id": "C4_Equal_WC_5yr_NoRes",
-            "label": "4. 5-yr Horizon\n(Equal WC, no resid.)",
+            "case_id": "C4_5yr_NoRes_InclLog",
+            "group": "Incl. Logistics",
             "horizon_yrs": 5,
             "b_cfs": b_5y,
             "c_cfs": c_5y_nores,
             "b_npv_lakh": round(npv_calc(b_5y, wacc), 1),
             "c_npv_lakh": round(npv_calc(c_5y_nores, wacc), 1),
-            "notes": "Extends evaluation to 5 years with equal recurring OpEx & 75% WC release; no residual credit on either option.",
+            "notes": "5-yr equal whole-programme OpEx + 75% WC; no residual.",
         },
         {
-            "case_id": "C5_Equal_WC_5yr_Res50",
-            "label": "5. 5-yr + 50% Resid.\n(C 5/10 life left)",
+            "case_id": "C5_5yr_Res50_InclLog",
+            "group": "Incl. Logistics",
             "horizon_yrs": 5,
             "b_cfs": b_5y,
             "c_cfs": c_5y_res50,
             "b_npv_lakh": round(npv_calc(b_5y, wacc), 1),
             "c_npv_lakh": round(npv_calc(c_5y_res50, wacc), 1),
-            "notes": "5-year horizon plus straight-line residual on C (5/10 × 450 L = INR 225 L); B kept at INR 0 residual.",
+            "notes": "5-yr equal whole-programme OpEx + 75% WC + 50% Y5 residual on C (INR 225 L).",
         },
         {
-            "case_id": "C6_OrigUpside_EqWC_Res70",
-            "label": "6. Orig Upside +\nEq WC + 70% Resid.",
+            "case_id": "C6_OrigUpside_EqWC_Res70_InclLog",
+            "group": "Incl. Logistics",
             "horizon_yrs": 3,
             "b_cfs": b_3y,
             "c_cfs": c_upside_full,
             "b_npv_lakh": round(npv_calc(b_3y, wacc), 1),
             "c_npv_lakh": round(npv_calc(c_upside_full, wacc), 1),
-            "notes": "Most favorable test for C: keeps original 1.18x/+38 L & 1.25x/+52 L upside AND adds equal WC release + INR 315 L residual.",
+            "notes": "Most favorable C w/ logistics: orig 1.18x/+38 & 1.25x/+52 + 75% WC + 70% Y3 residual.",
+        },
+        # --- WITHOUT LOGISTICS/CLAIMS SAVINGS (WINDING-ONLY OPEX = INR 39.96 L/yr) ---
+        {
+            "case_id": "C7_NoLog_NoWC_3yr",
+            "group": "Excl. Logistics",
+            "horizon_yrs": 3,
+            "b_cfs": bw_3y,
+            "c_cfs": cw_nowc_3y,
+            "b_npv_lakh": round(npv_calc(bw_3y, wacc), 1),
+            "c_npv_lakh": round(npv_calc(cw_nowc_3y, wacc), 1),
+            "notes": "Pure winding-only (OT + scrap/rework = INR 39.96 L/yr); no WC, no residual.",
+        },
+        {
+            "case_id": "C8_NoLog_OrigAddOns_3yr",
+            "group": "Excl. Logistics",
+            "horizon_yrs": 3,
+            "b_cfs": bw_3y,
+            "c_cfs": cw_orig_nolog,
+            "b_npv_lakh": round(npv_calc(bw_3y, wacc), 1),
+            "c_npv_lakh": round(npv_calc(cw_orig_nolog, wacc), 1),
+            "notes": "Winding-only OpEx (no WC/residual), C keeps orig 1.18x/+38 & 1.25x/+52 add-ons.",
+        },
+        {
+            "case_id": "C9_NoLog_EqWC_3yr",
+            "group": "Excl. Logistics",
+            "horizon_yrs": 3,
+            "b_cfs": bw_3y,
+            "c_cfs": cw_eqwc_3y,
+            "b_npv_lakh": round(npv_calc(bw_3y, wacc), 1),
+            "c_npv_lakh": round(npv_calc(cw_eqwc_3y, wacc), 1),
+            "notes": "Winding-only OpEx on B (no WC) & C (+75% WC delayed 1 yr on C); no residual.",
+        },
+        {
+            "case_id": "C10_NoLog_NoWC_Res70_3yr",
+            "group": "Excl. Logistics",
+            "horizon_yrs": 3,
+            "b_cfs": bw_3y,
+            "c_cfs": cw_nowc_res70_3y,
+            "b_npv_lakh": round(npv_calc(bw_3y, wacc), 1),
+            "c_npv_lakh": round(npv_calc(cw_nowc_res70_3y, wacc), 1),
+            "notes": "Winding-only OpEx, no WC; C credited 70% Y3 residual (INR 315 L).",
+        },
+        {
+            "case_id": "C11_NoLog_EqWC_Res70_3yr",
+            "group": "Excl. Logistics",
+            "horizon_yrs": 3,
+            "b_cfs": bw_3y,
+            "c_cfs": cw_eqwc_res70_3y,
+            "b_npv_lakh": round(npv_calc(bw_3y, wacc), 1),
+            "c_npv_lakh": round(npv_calc(cw_eqwc_res70_3y, wacc), 1),
+            "notes": "Winding-only OpEx; C credited 75% WC + 70% Y3 residual (B: no WC, 0 residual).",
+        },
+        {
+            "case_id": "C12_NoLog_NoWC_5yr_Res50",
+            "group": "Excl. Logistics",
+            "horizon_yrs": 5,
+            "b_cfs": bw_5y,
+            "c_cfs": cw_nowc_5y_res50,
+            "b_npv_lakh": round(npv_calc(bw_5y, wacc), 1),
+            "c_npv_lakh": round(npv_calc(cw_nowc_5y_res50, wacc), 1),
+            "notes": "5-yr winding-only OpEx, no WC; C credited 50% Y5 residual (INR 225 L).",
         },
     ]
 
-    # Break-even extra annual contribution margin (INR Lakh/yr) needed for C to match B NPV
     ann_y2_3 = sum(1.0 / ((1.0 + wacc) ** t) for t in range(2, 4))
     ann_y2_5 = sum(1.0 / ((1.0 + wacc) ** t) for t in range(2, 6))
     gap_3y_eq = npv_calc(b_3y, wacc) - npv_calc(c_eq_3y, wacc)
@@ -303,24 +402,22 @@ def compute_fair_capex_tests(opex100: float, wc100: float, wacc: float = 0.12) -
             "c_5yr_res50_y2_y5": round(gap_5y_res50 / ann_y2_5, 1),
         },
         "option_c_assumption_audit": [
-            "Pre-tax, unlevered cash flows (@12% WACC); depreciation and tax shields excluded consistently across A, B, and C.",
-            "Original Year-1 ramp = 25% of OpEx savings (assumes 12-month build/commissioning vs. 16-week build on Option B).",
-            "Original Year-2 = 1.18x OpEx + INR 38.0 L; Year-3 = 1.25x OpEx + INR 52.0 L (typed-in add-ons without demand model backing).",
-            "Original 3-year model omitted Working Capital release (INR 230.8 L) from Option C while crediting 75% (INR 173.1 L) to Option B.",
-            "Original 3-year model charged 100% of INR 450 L upfront with zero residual value despite typical ~10-year equipment life.",
+            "Cases C1–C6 credit Option C with the SAME INR 84.24 L/yr logistics/claims savings (FTL, milk-run, claims/reverse) as Option B.",
+            "Cases C7–C12 strip out those logistics/claims savings so Option C is judged purely on winding-only OpEx (INR 39.96 L/yr).",
+            "Pre-tax, unlevered cash flows (@12% WACC); depreciation tax shields and added new-line maintenance excluded consistently.",
+            "Original Year-1 ramp = 25% of OpEx savings (assumes 12-month build vs. 16-week turnaround on Option B).",
+            "Original C1 included unbacked Y2/Y3 add-ons (1.18x + INR 38 L; 1.25x + INR 52 L), zero WC credit, and zero residual value.",
         ],
     }
 
 
 def compute_financial_bridge(s: dict) -> dict:
-    """Computes Cost-to-Serve INR/unit bridge, 3-Year NPV, Sensitivity & Fair Capex tests."""
     annual_units = 360000.0
     mfg_base = float(s["sc"]["c2c_cycle"]["avg_unit_cost_inr"])
     ot_ineff_base = round(float(s["ops"]["queueing_reliability"]["monthly_ot_cost_baseline_lakh"]) * 12 * 1e5 / annual_units, 1)
     scrap_rework_base = round((float(s["ie"]["oee"]["baseline_rework_units_day"]) * 300.0 * 320.0) / annual_units, 1)
     freight_rush_base = round((float(s["log"]["freight"]["total_base_freight_lakh"]) + float(s["log"]["freight"]["total_rush_surcharge_lakh"])) * 1e5 / annual_units, 1)
     claims_rev_base = round((float(s["log"]["freight"]["total_claims_lakh"]) + float(s["log"]["reverse_logistics"]["triage_cost_inr_lakh"])) * 1e5 / annual_units, 1)
-
     total_cts_base = round(mfg_base + ot_ineff_base + scrap_rework_base + freight_rush_base + claims_rev_base, 1)
 
     # Assumed target per-unit savings (100% realization case)
@@ -331,29 +428,22 @@ def compute_financial_bridge(s: dict) -> dict:
     total_sav_unit = round(sav_ot + sav_scrap + sav_freight + sav_claims, 1)
     total_cts_post = round(total_cts_base - total_sav_unit, 1)
 
+    # Explicit OpEx split (no assumptions tuned)
+    wind_opex_lakh_yr = round((sav_ot + sav_scrap) * annual_units / 1e5, 2)
+    log_opex_lakh_yr = round((sav_freight + sav_claims) * annual_units / 1e5, 2)
     ann_opex_savings_lakh = round(total_sav_unit * annual_units / 1e5, 2)
     wc_release_lakh = round(float(s["sc"]["c2c_cycle"]["dio_cash_released_inr_lakh"]), 1)
     wacc = 0.12
 
-    # Option A: Status Quo (assumed ongoing drift penalties)
     cf_a = [0.0, -32.0, -36.0, -40.0]
-
-    # Option B: INR 80.0 L Turnaround Project (Year 1: 72% ramp OpEx + 50% WC release; Y2: 100% OpEx + 25% WC release; Y3: 100% OpEx)
     capex_b = 80.0
-    y1_b = round(ann_opex_savings_lakh * 0.72 + wc_release_lakh * 0.50, 2)
-    y2_b = round(ann_opex_savings_lakh + wc_release_lakh * 0.25, 2)
-    y3_b = round(ann_opex_savings_lakh, 2)
-    cf_b = [-capex_b, y1_b, y2_b, y3_b]
-
-    # Option C (original baseline as previously coded; audited in fair_capex_tests below)
+    cf_b = [-capex_b, round(ann_opex_savings_lakh * 0.72 + wc_release_lakh * 0.50, 2), round(ann_opex_savings_lakh + wc_release_lakh * 0.25, 2), round(ann_opex_savings_lakh, 2)]
+    cf_bw = [-capex_b, round(wind_opex_lakh_yr * 0.72, 2), round(wind_opex_lakh_yr, 2), round(wind_opex_lakh_yr, 2)]
     capex_c = 450.0
-    y1_c = round(ann_opex_savings_lakh * 0.25, 2)
-    y2_c = round(ann_opex_savings_lakh * 1.18 + 38.0, 2)
-    y3_c = round(ann_opex_savings_lakh * 1.25 + 52.0, 2)
-    cf_c = [-capex_c, y1_c, y2_c, y3_c]
+    cf_c = [-capex_c, round(ann_opex_savings_lakh * 0.25, 2), round(ann_opex_savings_lakh * 1.18 + 38.0, 2), round(ann_opex_savings_lakh * 1.25 + 52.0, 2)]
 
-    sensitivity = compute_sensitivity(s, ann_opex_savings_lakh, wc_release_lakh, wacc=wacc)
-    fair_tests = compute_fair_capex_tests(ann_opex_savings_lakh, wc_release_lakh, wacc=wacc)
+    sensitivity = compute_sensitivity(s, ann_opex_savings_lakh, wind_opex_lakh_yr, wc_release_lakh, wacc=wacc)
+    fair_tests = compute_fair_capex_tests(ann_opex_savings_lakh, wind_opex_lakh_yr, wc_release_lakh, wacc=wacc)
 
     return {
         "cts_waterfall_inr_unit": {
@@ -371,9 +461,22 @@ def compute_financial_bridge(s: dict) -> dict:
             "post_total_cts": total_cts_post,
             "cts_reduction_pct": round(total_sav_unit / total_cts_base * 100.0, 2),
         },
+        "opex_split_lakh_yr": {
+            "winding_only_ot_lakh_yr": round(sav_ot * annual_units / 1e5, 2),
+            "winding_only_scrap_rework_lakh_yr": round(sav_scrap * annual_units / 1e5, 2),
+            "winding_only_total_lakh_yr": wind_opex_lakh_yr,
+            "winding_only_share_pct": round(wind_opex_lakh_yr / ann_opex_savings_lakh * 100.0, 1),
+            "logistics_ftl_milkrun_lakh_yr": round(sav_freight * annual_units / 1e5, 2),
+            "logistics_claims_reverse_lakh_yr": round(sav_claims * annual_units / 1e5, 2),
+            "logistics_total_lakh_yr": log_opex_lakh_yr,
+            "logistics_share_pct": round(log_opex_lakh_yr / ann_opex_savings_lakh * 100.0, 1),
+            "whole_programme_total_lakh_yr": ann_opex_savings_lakh,
+        },
         "options_3yr_inr_lakh": {
             "wacc_pct": wacc * 100.0,
             "annual_recurring_opex_savings_lakh": ann_opex_savings_lakh,
+            "winding_only_opex_savings_lakh": wind_opex_lakh_yr,
+            "logistics_claims_opex_savings_lakh": log_opex_lakh_yr,
             "dio_wc_release_lakh": wc_release_lakh,
             "wc_share_realized_in_b_pct": 75.0,
             "status_quo_ot": {
@@ -384,13 +487,23 @@ def compute_financial_bridge(s: dict) -> dict:
                 "payback_yrs": None,
             },
             "turnaround_80l": {
+                "label": "Whole Turnaround Programme (INR 80 L)",
                 "capex_lakh": capex_b,
                 "cash_flows": cf_b,
                 "npv_lakh": round(npv_calc(cf_b, wacc), 1),
                 "cum_y3_lakh": round(sum(cf_b), 1),
                 "payback_yrs": payback_years(cf_b),
             },
+            "winding_only_80l": {
+                "label": "Winding-Only Case (no logistics, no WC, INR 80 L)",
+                "capex_lakh": capex_b,
+                "cash_flows": cf_bw,
+                "npv_lakh": round(npv_calc(cf_bw, wacc), 2),
+                "cum_y3_lakh": round(sum(cf_bw), 2),
+                "payback_yrs": payback_years(cf_bw),
+            },
             "new_line_450l": {
+                "label": "Option C Orig (incl. same logistics savings, no WC/res.)",
                 "capex_lakh": capex_c,
                 "cash_flows": cf_c,
                 "npv_lakh": round(npv_calc(cf_c, wacc), 1),
@@ -405,29 +518,31 @@ def compute_financial_bridge(s: dict) -> dict:
 
 
 def make_chart(fin: dict) -> None:
-    fig, axes = plt.subplots(2, 2, figsize=(15.2, 10.0), facecolor="white")
+    fig, axes = plt.subplots(2, 2, figsize=(15.4, 10.2), facecolor="white")
     fig.suptitle(
-        "Capex Decision & Sensitivity: Cost-to-Serve, Gain-Share Break-Even & Fair Option C Tests",
-        fontsize=13.5,
+        "Whole Turnaround Programme vs. Winding-Only Case & Fair Option C Tests (INR 80 L vs. INR 4.5 Cr)",
+        fontsize=13.2,
         fontweight="bold",
         color=NAVY,
         y=0.98,
     )
 
-    # Panel A: Cost-to-Serve Waterfall (Baseline -> Assumed Target)
+    # Panel A: Cost-to-Serve Waterfall (highlighting Winding vs. Logistics split!)
     ax = axes[0, 0]
     w = fin["cts_waterfall_inr_unit"]
-    labels = ["Baseline\nTotal CTS", "OT &\nLabor Mix", "Scrap &\nRework", "FTL Cal. &\nMilk-Run", "Claims &\nReverse", "Assumed\nTarget CTS"]
+    sp = fin["opex_split_lakh_yr"]
+    labels = ["Baseline\nTotal CTS", "OT Cut\n(Winding)", "Scrap &\nRework\n(Winding)", "FTL &\nMilk-Run\n(Log.)", "Claims &\nReverse\n(Log.)", "Assumed\nTarget CTS"]
     vals = [w["baseline_total_cts"], -w["saving_ot_cut"], -w["saving_quality_scrap"], -w["saving_ftl_milkrun"], -w["saving_claims_reverse"], w["post_total_cts"]]
     bottoms = [0.0]
     heights = [vals[0]]
     colors = [NAVY]
+    bar_cols = [AMBER, AMBER, TEAL, TEAL]
     run = vals[0]
-    for v in vals[1:-1]:
+    for v, bc in zip(vals[1:-1], bar_cols):
         run += v
         bottoms.append(run)
         heights.append(abs(v))
-        colors.append(TEAL)
+        colors.append(bc)
     bottoms.append(0.0)
     heights.append(vals[-1])
     colors.append("#0F766E")
@@ -439,19 +554,19 @@ def make_chart(fin: dict) -> None:
         ax.bar(x[i], h_plot, bottom=b_plot, color=colors[i], width=0.60, edgecolor="white", linewidth=0.9)
         y_txt = bottoms[i] + heights[i] + 5
         lbl = f"INR {vals[i]:,.0f}" if i in (0, 5) else f"{vals[i]:+.1f}"
-        ax.text(x[i], y_txt, lbl, ha="center", va="bottom", fontsize=7.8, fontweight="bold", color="#0F172A" if i in (0, 5) else TEAL)
+        ax.text(x[i], y_txt, lbl, ha="center", va="bottom", fontsize=7.8, fontweight="bold", color="#0F172A" if i in (0, 5) else colors[i])
     ax.text(
-        0.5, 0.94,
-        f"100% Assumed Target Saving: INR {w['total_saving_per_unit']:.1f}/unit (−{w['cts_reduction_pct']:.1f}%)\n"
-        f"Projected Recurring OpEx: INR {fin['options_3yr_inr_lakh']['annual_recurring_opex_savings_lakh']:.1f} L/yr",
-        transform=ax.transAxes, ha="center", va="top", fontsize=7.8,
-        bbox=dict(boxstyle="round,pad=0.35", facecolor=BG_LIGHT, edgecolor=TEAL, linewidth=0.9),
+        0.5, 0.95,
+        f"Whole Programme: INR {sp['whole_programme_total_lakh_yr']:.2f} L/yr (−{w['cts_reduction_pct']:.1f}%)\n"
+        f"Winding-Only (amber): {sp['winding_only_total_lakh_yr']:.2f} L/yr ({sp['winding_only_share_pct']:.1f}%) | Logistics (teal): {sp['logistics_total_lakh_yr']:.2f} L/yr ({sp['logistics_share_pct']:.1f}%)",
+        transform=ax.transAxes, ha="center", va="top", fontsize=7.3,
+        bbox=dict(boxstyle="round,pad=0.35", facecolor=BG_LIGHT, edgecolor=NAVY, linewidth=0.85),
     )
     ax.set_xticks(x)
-    ax.set_xticklabels(labels, fontsize=8.0)
+    ax.set_xticklabels(labels, fontsize=7.5)
     ax.set_ylabel("All-In Cost-to-Serve (INR / unit)")
-    ax.set_ylim(y_floor, w["baseline_total_cts"] + 78)
-    ax.set_title(f"A. Cost-to-Serve Waterfall (Zoomed from INR {y_floor}/u)")
+    ax.set_ylim(y_floor, w["baseline_total_cts"] + 82)
+    ax.set_title(f"A. Cost-to-Serve Split: Winding vs. Logistics (from INR {y_floor}/u)")
     ax.grid(axis="y", alpha=0.5)
     ax.spines["top"].set_visible(False)
     ax.spines["right"].set_visible(False)
@@ -467,7 +582,7 @@ def make_chart(fin: dict) -> None:
     ax.axvline(be["min_share_1200_uday_pct"], color=AMBER, linestyle=":", linewidth=1.6, label=f"Break-Even = {be['min_share_1200_uday_pct']:.1f}% (OEE {be['oee_at_1200_uday_pct']:.1f}%)")
     ax.scatter([be["min_share_1200_uday_pct"]], [1200.0], color=AMBER, s=90, zorder=6, edgecolors=NAVY)
     for r in tbl:
-        dy = -16 if r["gain_share_pct"] == 75 else 10
+        dy = -17 if r["gain_share_pct"] == 75 else 10
         ax.annotate(f"{r['good_units_day']:.0f}\n({r['oee_pct']:.1f}%)", xy=(r["gain_share_pct"], r["good_units_day"]), xytext=(0, dy), textcoords="offset points", ha="center", fontsize=6.9, fontweight="bold", color="#1E293B")
     ax.set_xticks([0, 25, 50, 75, 100])
     ax.set_xticklabels(["0%", "25%", "50%", "75%", "100%"])
@@ -480,52 +595,64 @@ def make_chart(fin: dict) -> None:
     ax.spines["top"].set_visible(False)
     ax.spines["right"].set_visible(False)
 
-    # Panel C: Sensitivity — 3-Yr NPV (incl. 75% WC vs. OpEx-only ex-WC), Full INR 80 L Cost
+    # Panel C: Sensitivity — 3 Curves (Whole incl. WC, Whole ex-WC, Winding-Only no WC)
     ax = axes[1, 0]
-    ax.plot(fc["shares"], fc["npv_incl_wc"], color=TEAL, linewidth=2.5, label="3-Yr NPV (incl. 75% WC Release)")
-    ax.plot(fc["shares"], fc["npv_ex_wc"], color=BLUE, linewidth=2.2, linestyle="--", label="3-Yr NPV (OpEx Only, ex-WC)")
-    ax.scatter([r["gain_share_pct"] for r in tbl], [r["npv_incl_wc_lakh"] for r in tbl], color=TEAL, s=45, zorder=5)
-    ax.scatter([r["gain_share_pct"] for r in tbl], [r["npv_ex_wc_lakh"] for r in tbl], color=BLUE, s=40, zorder=5)
-    ax.axhline(0, color=NAVY, linewidth=1.2)
-    ax.scatter([be["min_share_npv_pos_incl_wc_pct"], be["min_share_npv_pos_ex_wc_pct"]], [0, 0], color=[TEAL, BLUE], s=75, zorder=6, edgecolors=NAVY)
-    ax.annotate(f"BE w/ WC\n{be['min_share_npv_pos_incl_wc_pct']:.1f}%", xy=(be["min_share_npv_pos_incl_wc_pct"], 0), xytext=(be["min_share_npv_pos_incl_wc_pct"] - 14, 72), arrowprops=dict(arrowstyle="->", color=TEAL), fontsize=7.3, fontweight="bold", color=TEAL, ha="center")
-    ax.annotate(f"BE ex-WC\n{be['min_share_npv_pos_ex_wc_pct']:.1f}%", xy=(be["min_share_npv_pos_ex_wc_pct"], 0), xytext=(be["min_share_npv_pos_ex_wc_pct"] + 16, -98), arrowprops=dict(arrowstyle="->", color=BLUE), fontsize=7.3, fontweight="bold", color=BLUE, ha="center")
+    ax.plot(fc["shares"], fc["npv_incl_wc"], color=TEAL, linewidth=2.4, label=f"Whole Programme incl. 75% WC (BE {be['min_share_npv_pos_incl_wc_pct']:.1f}%)")
+    ax.plot(fc["shares"], fc["npv_ex_wc"], color=BLUE, linewidth=2.1, linestyle="--", label=f"Whole Programme OpEx-Only (BE {be['min_share_npv_pos_ex_wc_pct']:.1f}%)")
+    ax.plot(fc["shares"], fc["npv_wind_3y"], color=AMBER, linewidth=2.4, linestyle="-.", label=f"Winding-Only, no WC (BE {be['min_share_wind_only_3y_npv_pos_pct']:.1f}%)")
+    ax.scatter([r["gain_share_pct"] for r in tbl], [r["npv_incl_wc_lakh"] for r in tbl], color=TEAL, s=36, zorder=5)
+    ax.scatter([r["gain_share_pct"] for r in tbl], [r["npv_ex_wc_lakh"] for r in tbl], color=BLUE, s=32, zorder=5)
+    ax.scatter([r["gain_share_pct"] for r in tbl], [r["wind_only_npv_3y_lakh"] for r in tbl], color=AMBER, s=36, zorder=5)
+    ax.axhline(0, color=NAVY, linewidth=1.1)
+    ax.scatter([be["min_share_npv_pos_incl_wc_pct"], be["min_share_npv_pos_ex_wc_pct"], be["min_share_wind_only_3y_npv_pos_pct"]], [0, 0, 0], color=[TEAL, BLUE, AMBER], s=72, zorder=6, edgecolors=NAVY)
+    ax.annotate(f"Winding BE\n{be['min_share_wind_only_3y_npv_pos_pct']:.1f}%", xy=(be["min_share_wind_only_3y_npv_pos_pct"], 0), xytext=(80, -68), arrowprops=dict(arrowstyle="->", color=AMBER), fontsize=7.3, fontweight="bold", color="#92400E", ha="center")
     ax.set_xticks([0, 25, 50, 75, 100])
     ax.set_xticklabels(["0%", "25%", "50%", "75%", "100%"])
     ax.set_xlabel("Share of Assumed Gains Realized (Full INR 80 L Cost)")
     ax.set_ylabel("3-Year NPV @ 12% WACC (INR Lakh)")
-    ax.set_ylim(-140, 390)
-    ax.set_title("C. Sensitivity: INR 80 L Project NPV (Incl. WC vs. OpEx-Only)")
-    ax.legend(loc="upper left", fontsize=7.6, frameon=True, facecolor=BG_LIGHT)
+    ax.set_ylim(-120, 395)
+    ax.set_title("C. Sensitivity: Whole Programme vs. Winding-Only 3-Yr NPV")
+    ax.legend(loc="upper left", fontsize=7.2, frameon=True, facecolor=BG_LIGHT)
     ax.grid(alpha=0.5)
     ax.spines["top"].set_visible(False)
     ax.spines["right"].set_visible(False)
 
-    # Panel D: Fair Option C (INR 4.5 Cr) vs. Option B (INR 80 L) NPV Stress Test
+    # Panel D: Fair Option C NPV — With Same Logistics (C1–C6) vs. Without Logistics (C7–C12)
     ax = axes[1, 1]
     cases = fin["fair_capex_tests"]["cases"]
-    xc = np.arange(len(cases))
+    # Plot 6 key contrasting pairs: C1, C3, C5 (incl. logistics) vs C7, C10, C11 (excl. logistics)
+    pick_ids = [
+        "C1_Original_3yr_InclLog",
+        "C3_EqWC_Res70_3yr_InclLog",
+        "C5_5yr_Res50_InclLog",
+        "C7_NoLog_NoWC_3yr",
+        "C10_NoLog_NoWC_Res70_3yr",
+        "C11_NoLog_EqWC_Res70_3yr",
+    ]
+    short_lbls = ["C1 Orig\n(incl. Log)", "C3 +70%Res\n(incl. Log)", "C5 5yr+Res\n(incl. Log)", "C7 NoLog\n(noWC/Res)", "C10 NoLog\n(+70%Res)", "C11 NoLog\n(+WC+Res)"]
+    picked = [next(c for c in cases if c["case_id"] == pid) for pid in pick_ids]
+    xc = np.arange(len(picked))
     wb = 0.36
-    b_npvs = [c["b_npv_lakh"] for c in cases]
-    c_npvs = [c["c_npv_lakh"] for c in cases]
-    bars_b = ax.bar(xc - wb / 2, b_npvs, wb, color=TEAL, label="Option B: INR 80 L Turnaround")
-    bars_c = ax.bar(xc + wb / 2, c_npvs, wb, color=BLUE, label="Option C: INR 4.5 Cr New Line")
+    b_npvs = [c["b_npv_lakh"] for c in picked]
+    c_npvs = [c["c_npv_lakh"] for c in picked]
+    bars_b = ax.bar(xc - wb / 2, b_npvs, wb, color=TEAL, label="Option B: INR 80 L (Whole / Wind-Only)")
+    bars_c = ax.bar(xc + wb / 2, c_npvs, wb, color=[BLUE, BLUE, BLUE, CORAL, CORAL, CORAL], label="Option C: INR 4.5 Cr (Blue=incl.Log, Red=ex-Log)")
     ax.axhline(0, color=NAVY, linewidth=1.1)
+    ax.axvline(2.5, color=SLATE, linestyle=":", linewidth=1.3)
     for bar in bars_b:
         h = bar.get_height()
-        ax.text(bar.get_x() + bar.get_width() / 2, h + 10, f"{h:+.0f}", ha="center", va="bottom", fontsize=6.7, fontweight="bold", color=TEAL)
+        ax.text(bar.get_x() + bar.get_width() / 2, h + 10, f"{h:+.0f}", ha="center", va="bottom", fontsize=6.6, fontweight="bold", color=TEAL)
     for bar in bars_c:
         h = bar.get_height()
         va = "bottom" if h >= 0 else "top"
         dy = 10 if h >= 0 else -12
-        ax.text(bar.get_x() + bar.get_width() / 2, h + dy, f"{h:+.0f}", ha="center", va=va, fontsize=6.7, fontweight="bold", color=BLUE)
+        ax.text(bar.get_x() + bar.get_width() / 2, h + dy, f"{h:+.0f}", ha="center", va=va, fontsize=6.6, fontweight="bold", color="#1E293B")
     ax.set_xticks(xc)
-    ax.set_xticklabels([f"C{i+1}" for i in range(len(cases))], fontsize=8.5)
-    ax.set_xlabel("Comparison Case (C1 Orig · C2 EqWC · C3 +70%Res · C4 5yr · C5 5yr+Res · C6 FullUpside)")
+    ax.set_xticklabels(short_lbls, fontsize=7.0)
     ax.set_ylabel("NPV @ 12% WACC (INR Lakh)")
-    ax.set_ylim(-200, 560)
-    ax.set_title("D. Fair Capex Stress Test: INR 80 L vs. INR 4.5 Cr")
-    ax.legend(loc="upper left", fontsize=7.6, frameon=True, facecolor=BG_LIGHT)
+    ax.set_ylim(-440, 565)
+    ax.set_title("D. Option C Stress Test: Incl. vs. Excl. Logistics Savings")
+    ax.legend(loc="upper right", fontsize=6.9, frameon=True, facecolor=BG_LIGHT)
     ax.grid(axis="y", alpha=0.5)
     ax.spines["top"].set_visible(False)
     ax.spines["right"].set_visible(False)
@@ -552,7 +679,6 @@ def write_df_to_sheet(ws, df: pd.DataFrame, start_row: int, start_col: int = 1, 
     for j, col_name in enumerate(df.columns, start=start_col):
         ws.cell(row=start_row, column=j, value=str(col_name))
     style_header_row(ws, start_row, start_col, start_col + len(df.columns) - 1)
-
     for i, row in enumerate(df.itertuples(index=False), start=start_row + 1):
         fill = ALT_FILL if (i - start_row) % 2 == 0 else None
         for j, (col_name, val) in enumerate(zip(df.columns, row), start=start_col):
@@ -586,36 +712,39 @@ def build_excel_scorecard(s: dict, fin: dict) -> Path:
     wb = openpyxl.Workbook()
     wb.remove(wb.active)
 
+    be = fin["sensitivity"]["breakeven"]
+    sp = fin["opex_split_lakh_yr"]
+    ie = s["ie"]["oee"]
+    opts = fin["options_3yr_inr_lakh"]
+
     # 1. Executive_Summary
     ws1 = wb.create_sheet("Executive_Summary")
-    ws1["A1"] = "ApexMotion Appliances — Winding Bottleneck Turnaround & Capex Decision Scorecard"
+    ws1["A1"] = "ApexMotion Appliances — Whole Turnaround Programme vs. Winding-Only & Capex Scorecard"
     ws1["A1"].font = Font(name="Calibri", size=14, bold=True, color="1B365D")
-    ws1["A2"] = "Simulated Data (seed=42) | Pune (Chakan) Plant | All 'After' Values Are Assumed Targets (INR)"
+    ws1["A2"] = "Simulated Data (seed=42) | Night Effect Injected | All 'After' Values Are Assumed Targets (INR)"
     ws1["A2"].font = Font(name="Calibri", size=10, italic=True, color="475569")
 
-    be = fin["sensitivity"]["breakeven"]
     exec_rows = [
-        ("Headline BE", "Min Gain Share for 1,200 u/day (%)", 0.0, be["min_share_1200_uday_pct"], f"Needs {be['oee_at_1200_uday_pct']:.1f}% OEE"),
-        ("Headline BE", "Min Gain Share for NPV > 0 (incl. WC)", 0.0, be["min_share_npv_pos_incl_wc_pct"], "Full INR 80 L cost, 75% WC release"),
-        ("Headline BE", "Min Gain Share for NPV > 0 (OpEx only)", 0.0, be["min_share_npv_pos_ex_wc_pct"], "Full INR 80 L cost, zero WC credit"),
-        ("IE / Bottleneck", "Winding OEE (%)", s["ie"]["oee"]["baseline_oee_pct"], s["ie"]["oee"]["post_oee_pct"], "Assumed target (SMED+TPM+QC)"),
-        ("IE / Bottleneck", "Good Output (units/day)", s["ie"]["oee"]["baseline_good_units_day"], s["ie"]["oee"]["post_good_units_day"], "Assumed target vs. 1,200 u/day"),
+        ("Headline BE", "Min Gain Share -> 1,200 u/day (%)", 0.0, be["min_share_1200_uday_pct"], f"Needs {be['oee_at_1200_uday_pct']:.1f}% OEE"),
+        ("Headline BE", "Whole Programme NPV>0 (incl. 75% WC)", 0.0, be["min_share_npv_pos_incl_wc_pct"], "Incl. freight, milk-run, claims & WC"),
+        ("Headline BE", "Whole Programme NPV>0 (OpEx-only)", 0.0, be["min_share_npv_pos_ex_wc_pct"], "Incl. freight, milk-run & claims; no WC"),
+        ("Headline BE", "Winding-Only 3-Yr NPV>0 (no WC)", 0.0, be["min_share_wind_only_3y_npv_pos_pct"], "Scrap, rework & OT only; full INR 80 L"),
+        ("OpEx Split", "Winding-Only OpEx Saving (INR L/yr)", 0.0, sp["winding_only_total_lakh_yr"], f"{sp['winding_only_share_pct']:.1f}% of whole programme"),
+        ("OpEx Split", "Logistics & Claims Saving (INR L/yr)", 0.0, sp["logistics_total_lakh_yr"], f"{sp['logistics_share_pct']:.1f}% of whole programme"),
+        ("IE / Bottleneck", "Winding OEE (%)", ie["baseline_oee_pct"], ie["post_oee_pct"], "Assumed target (SMED+TPM+QC)"),
+        ("IE / Bottleneck", "Good Output (units/day)", ie["baseline_good_units_day"], ie["post_good_units_day"], "Assumed target vs. 1,200 u/day"),
         ("IE / Bottleneck", "Winding Changeover (min)", s["ie"]["smed"]["internal_before_min"], s["ie"]["smed"]["internal_after_min"], "Assumed target (internal -> external)"),
         ("IE / Bottleneck", "RPW Line Balance Eff. (%)", s["ie"]["rpw"]["baseline_efficiency_pct"], s["ie"]["rpw"]["rpw_efficiency_pct"], "Modeled 6 -> 5 stns @ 45s Takt"),
-        ("IE / Bottleneck", "VSM Lead Time (days)", s["ie"]["vsm"]["total_lead_time_before_days"], s["ie"]["vsm"]["total_lead_time_after_days"], "Assumed target queue days"),
-        ("Finance", "Cost-to-Serve (INR/unit)", fin["cts_waterfall_inr_unit"]["baseline_total_cts"], fin["cts_waterfall_inr_unit"]["post_total_cts"], f"Assumed target: -{fin['cts_waterfall_inr_unit']['total_saving_per_unit']:.1f}/unit"),
-        ("Finance", "3-Yr NPV: INR 80 L vs. 4.5 Cr (Orig)", fin["options_3yr_inr_lakh"]["turnaround_80l"]["npv_lakh"], fin["options_3yr_inr_lakh"]["new_line_450l"]["npv_lakh"], "See Sensitivity_Capex_Tests for fair cases"),
-        ("Ops / Quality", "Dynamic Balance Cpk (Simulated)", s["ops"]["spc_capability"]["cpk_overall"], 1.33, "Assumed target; night effect simulated"),
+        ("Finance", "Whole Programme 3-Yr NPV (INR L)", 0.0, opts["turnaround_80l"]["npv_lakh"], f"PB {opts['turnaround_80l']['payback_yrs']:.2f} yr (incl. WC & logistics)"),
+        ("Finance", "Winding-Only 3-Yr NPV (INR L)", 0.0, opts["winding_only_80l"]["npv_lakh"], f"PB {opts['winding_only_80l']['payback_yrs']:.2f} yr (no logistics, no WC)"),
+        ("Finance", "Option C Orig 3-Yr NPV (incl. Log.)", 0.0, opts["new_line_450l"]["npv_lakh"], "Credited same logistics; see tab 2 for ex-Log"),
+        ("Ops / Quality", "Dynamic Balance Cpk (Simulated)", s["ops"]["spc_capability"]["cpk_overall"], 1.33, "Assumed target; night effect injected"),
         ("Ops / Quality", "FMEA Avg RPN (12 modes)", s["ops"]["fmea"]["avg_rpn_before"], s["ops"]["fmea"]["avg_rpn_after"], "Assumed target after Poka-Yoke"),
-        ("Ops / Quality", "Kingman Wait @90% Util (min)", s["ops"]["queueing_reliability"]["kingman_wq_90pct_before_min"], s["ops"]["queueing_reliability"]["kingman_wq_90pct_after_min"], "Assumed target ca/cs inputs"),
         ("Supply Chain", "Cash-to-Cash Cycle (days)", s["sc"]["c2c_cycle"]["c2c_before_days"], s["sc"]["c2c_cycle"]["c2c_after_days"], f"Assumed target; projects INR {s['sc']['c2c_cycle']['dio_cash_released_inr_lakh']:.1f} L WC"),
-        ("Supply Chain", "Portfolio WAPE / MAPE (%)", s["sc"]["forecast"]["portfolio_wape_pct"], s["sc"]["forecast"]["portfolio_mape_pct"], "Simulated 24-mo demand"),
         ("Logistics", "Network OTIF (%)", s["log"]["otif"]["baseline_otif_pct"], s["log"]["otif"]["target_otif_pct"], "Assumed target recovery shares"),
-        ("Logistics", "Outbound Cube Util. (%)", s["log"]["freight"]["baseline_cube_util_pct"], s["log"]["freight"]["target_cube_util_pct"], "Assumed target; cube-out @ 175 cases"),
-        ("Logistics", "Warehouse Pick Travel (km/d)", s["log"]["slotting"]["daily_travel_before_km"], s["log"]["slotting"]["daily_travel_after_km"], "Assumed target ABC slot distances"),
         ("Project PMO", "16-Wk Turnaround BAC (INR L)", s["pmo"]["evm"]["BAC_lakh"], s["pmo"]["evm"]["EAC_lakh"], f"Wk-8 SPI={s['pmo']['evm']['SPI']:.3f}, CPI={s['pmo']['evm']['CPI']:.3f}"),
     ]
-    headers = ["Function", "KPI / Metric", "Baseline / Col-A", "Assumed Target / Col-B", "Delta (Live Formula)", "Basis / Caveat"]
+    headers = ["Function", "KPI / Metric", "Baseline", "Assumed Target / Projected", "Delta (Live Formula)", "Basis / Caveat"]
     for j, h in enumerate(headers, start=1):
         ws1.cell(row=4, column=j, value=h)
     style_header_row(ws1, 4, 1, 6)
@@ -628,7 +757,7 @@ def build_excel_scorecard(s: dict, fin: dict) -> Path:
         c_n = ws1.cell(row=idx, column=6, value=note)
         for c in (ws1.cell(row=idx, column=1), ws1.cell(row=idx, column=2), c_b, c_t, c_d, c_n):
             c.border = THIN_BORDER
-            if idx <= 7:
+            if idx <= 8:
                 c.fill = HIGHLIGHT_FILL
             elif idx % 2 == 0:
                 c.fill = ALT_FILL
@@ -641,28 +770,27 @@ def build_excel_scorecard(s: dict, fin: dict) -> Path:
 
     # 2. Sensitivity_Capex_Tests (LIVE EXCEL FORMULAS!)
     ws_sens = wb.create_sheet("Sensitivity_Capex_Tests")
-    ws_sens["A1"] = "Gain-Share Sensitivity (Full INR 80 L Cost) & Fair Option C (INR 4.5 Cr) Stress Tests"
+    ws_sens["A1"] = "Whole Turnaround Programme vs. Winding-Only Sensitivity & Option C Tests (Incl./Excl. Logistics)"
     ws_sens["A1"].font = TITLE_FONT
-    ws_sens["A2"] = "Assumptions block feeds live formulas below. No assumptions tuned to favor either option."
+    ws_sens["A2"] = "Full INR 80.0 L cost held fixed. No assumptions tuned. All 'after' values are assumed targets."
     ws_sens["A2"].font = Font(name="Calibri", size=9.5, italic=True, color="475569")
 
-    ie = s["ie"]["oee"]
-    opts = fin["options_3yr_inr_lakh"]
     ws_sens["A4"] = "Model Parameter"
     ws_sens["B4"] = "Value"
     ws_sens["C4"] = "Basis"
     style_header_row(ws_sens, 4, 1, 3)
     params = [
-        ("WACC", 0.12, "Standard pre-tax hurdle rate", "0.0%"),
+        ("WACC", 0.12, "Pre-tax hurdle rate", "0.0%"),
         ("Option B Capex (INR L)", 80.0, "Full project budget (fixed at all % gains)", "#,##0.00"),
-        ("Base A / P / Q", ie["baseline_availability_pct"] / 100.0, "Simulated baseline Availability", "0.00%"),
-        ("Target A (Assumed Target)", ie["post_availability_pct"] / 100.0, "SMED/TPM assumed target Availability", "0.00%"),
+        ("Base A", ie["baseline_availability_pct"] / 100.0, "Simulated baseline Availability", "0.00%"),
+        ("Target A (Assumed Target)", ie["post_availability_pct"] / 100.0, "Assumed target Availability", "0.00%"),
         ("Base P", ie["baseline_performance_pct"] / 100.0, "Simulated baseline Performance", "0.00%"),
         ("Target P (Assumed Target)", ie["post_performance_pct"] / 100.0, "Assumed target Performance", "0.00%"),
         ("Base Q", ie["baseline_quality_pct"] / 100.0, "Simulated baseline Quality", "0.00%"),
         ("Target Q (Assumed Target)", ie["post_quality_pct"] / 100.0, "Assumed target Quality", "0.00%"),
         ("Max Theoretical Units/Day", 1500.0, "900 min/day / 0.60 min ideal CT", "#,##0"),
-        ("100% OpEx Saving (INR L/yr)", opts["annual_recurring_opex_savings_lakh"], "Assumed target recurring savings", "#,##0.00"),
+        ("100% Whole Prog. OpEx (INR L/yr)", opts["annual_recurring_opex_savings_lakh"], "OT+Scrap+FTL+Milk-Run+Claims/Reverse", "#,##0.00"),
+        ("100% Winding-Only OpEx (INR L/yr)", opts["winding_only_opex_savings_lakh"], "OT + scrap/rework ONLY (32.2% of total)", "#,##0.00"),
         ("100% WC Release (INR L)", opts["dio_wc_release_lakh"], "Assumed 14-day DIO cut (75% phased Y1/Y2)", "#,##0.00"),
     ]
     for i, (lbl, val, note, nfmt) in enumerate(params, start=5):
@@ -674,27 +802,28 @@ def build_excel_scorecard(s: dict, fin: dict) -> Path:
         for col_i in (1, 2, 3):
             ws_sens.cell(row=i, column=col_i).border = THIN_BORDER
 
-    # Live Sensitivity Table (rows 17..22)
-    s_hdr = ["Gain Share (%)", "OEE % (Live)", "Good u/day (Live)", "OpEx L/yr (Live)", "WC Realized 75% (Live)", "NPV incl. WC (Live)", "Payback incl. WC", "NPV ex-WC (Live)", "Payback ex-WC"]
+    # Live Sensitivity Table (rows 18..23)
+    s_hdr = [
+        "Gain Share (%)", "OEE % (Live)", "Good u/day (Live)",
+        "Whole OpEx L/yr", "Whole NPV incl. WC (Live)", "Whole NPV ex-WC (Live)",
+        "Wind-Only OpEx L/yr", "Wind-Only 3Y NPV (Live)", "Wind-Only 3Y PB",
+    ]
     for j, h in enumerate(s_hdr, start=1):
-        ws_sens.cell(row=17, column=j, value=h)
-    style_header_row(ws_sens, 17, 1, 9)
+        ws_sens.cell(row=18, column=j, value=h)
+    style_header_row(ws_sens, 18, 1, 9)
 
-    for idx, row in enumerate(fin["sensitivity"]["table_0_to_100"], start=18):
+    for idx, row in enumerate(fin["sensitivity"]["table_0_to_100"], start=19):
         f_val = row["gain_share_pct"] / 100.0
         ws_sens.cell(row=idx, column=1, value=f_val).number_format = "0%"
-        # OEE = (A0+f*(A1-A0))*(P0+f*(P1-P0))*(Q0+f*(Q1-Q0))
         ws_sens.cell(row=idx, column=2, value=f"=($B$7+A{idx}*($B$8-$B$7))*($B$9+A{idx}*($B$10-$B$9))*($B$11+A{idx}*($B$12-$B$11))").number_format = "0.00%"
         ws_sens.cell(row=idx, column=3, value=f"=$B$13*B{idx}").number_format = "#,##0.0"
         ws_sens.cell(row=idx, column=4, value=f"=$B$14*A{idx}").number_format = "#,##0.00"
-        ws_sens.cell(row=idx, column=5, value=f"=$B$15*A{idx}*0.75").number_format = "#,##0.00"
-        # NPV incl. WC: -Capex + (0.72*OpEx + 0.50*WC)/(1+r) + (OpEx + 0.25*WC)/(1+r)^2 + OpEx/(1+r)^3
-        ws_sens.cell(row=idx, column=6, value=f"=-$B$6+(0.72*D{idx}+0.5*($B$15*A{idx}))/(1+$B$5)+(D{idx}+0.25*($B$15*A{idx}))/((1+$B$5)^2)+D{idx}/((1+$B$5)^3)").number_format = "+#,##0.00;-#,##0.00;0.00"
-        pb_val = row["payback_incl_wc_yrs"] if row["payback_incl_wc_yrs"] is not None else ">3 yr"
-        ws_sens.cell(row=idx, column=7, value=pb_val).number_format = "0.00"
-        ws_sens.cell(row=idx, column=8, value=f"=-$B$6+(0.72*D{idx})/(1+$B$5)+D{idx}/((1+$B$5)^2)+D{idx}/((1+$B$5)^3)").number_format = "+#,##0.00;-#,##0.00;0.00"
-        pb_ex_val = row["payback_ex_wc_yrs"] if row["payback_ex_wc_yrs"] is not None else ">3 yr"
-        ws_sens.cell(row=idx, column=9, value=pb_ex_val).number_format = "0.00"
+        ws_sens.cell(row=idx, column=5, value=f"=-$B$6+(0.72*D{idx}+0.5*($B$16*A{idx}))/(1+$B$5)+(D{idx}+0.25*($B$16*A{idx}))/((1+$B$5)^2)+D{idx}/((1+$B$5)^3)").number_format = "+#,##0.00;-#,##0.00;0.00"
+        ws_sens.cell(row=idx, column=6, value=f"=-$B$6+(0.72*D{idx})/(1+$B$5)+D{idx}/((1+$B$5)^2)+D{idx}/((1+$B$5)^3)").number_format = "+#,##0.00;-#,##0.00;0.00"
+        ws_sens.cell(row=idx, column=7, value=f"=$B$15*A{idx}").number_format = "#,##0.00"
+        ws_sens.cell(row=idx, column=8, value=f"=-$B$6+(0.72*G{idx})/(1+$B$5)+G{idx}/((1+$B$5)^2)+G{idx}/((1+$B$5)^3)").number_format = "+#,##0.00;-#,##0.00;0.00"
+        pb_w = row["wind_only_payback_3y_yrs"] if row["wind_only_payback_3y_yrs"] is not None else ">3 yr"
+        ws_sens.cell(row=idx, column=9, value=pb_w).number_format = "0.00"
         for col_i in range(1, 10):
             c = ws_sens.cell(row=idx, column=col_i)
             c.border = THIN_BORDER
@@ -702,50 +831,52 @@ def build_excel_scorecard(s: dict, fin: dict) -> Path:
                 c.fill = ALT_FILL
 
     # Break-even summary box
-    ws_sens.cell(row=24, column=1, value="HEADLINE BREAK-EVEN SHARES").font = BOLD_FONT
-    ws_sens.cell(row=25, column=1, value="Min Share -> 1,200 good u/day").font = BOLD_FONT
-    ws_sens.cell(row=25, column=2, value=be["min_share_1200_uday_pct"] / 100.0).number_format = "0.0%"
-    ws_sens.cell(row=25, column=3, value=f"OEE = {be['oee_at_1200_uday_pct']:.1f}%").font = BODY_FONT
-    ws_sens.cell(row=26, column=1, value="Min Share -> NPV > 0 (incl. 75% WC)").font = BOLD_FONT
-    ws_sens.cell(row=26, column=2, value=be["min_share_npv_pos_incl_wc_pct"] / 100.0).number_format = "0.0%"
-    ws_sens.cell(row=26, column=3, value=f"OEE = {be['oee_at_npv_pos_incl_wc_pct']:.1f}%, {be['good_at_npv_pos_incl_wc_uday']:.0f} u/d").font = BODY_FONT
-    ws_sens.cell(row=27, column=1, value="Min Share -> NPV > 0 (OpEx only, ex-WC)").font = BOLD_FONT
-    ws_sens.cell(row=27, column=2, value=be["min_share_npv_pos_ex_wc_pct"] / 100.0).number_format = "0.0%"
-    ws_sens.cell(row=27, column=3, value=f"OEE = {be['oee_at_npv_pos_ex_wc_pct']:.1f}%, {be['good_at_npv_pos_ex_wc_uday']:.0f} u/d").font = BODY_FONT
-    for rr in (25, 26, 27):
+    ws_sens.cell(row=25, column=1, value="HEADLINE BREAK-EVEN SHARES").font = BOLD_FONT
+    be_rows = [
+        ("Min Share -> 1,200 good u/day", be["min_share_1200_uday_pct"] / 100.0, f"OEE = {be['oee_at_1200_uday_pct']:.1f}%"),
+        ("Whole Prog. NPV > 0 (incl. 75% WC)", be["min_share_npv_pos_incl_wc_pct"] / 100.0, f"OEE = {be['oee_at_npv_pos_incl_wc_pct']:.1f}%, {be['good_at_npv_pos_incl_wc_uday']:.0f} u/d"),
+        ("Whole Prog. NPV > 0 (OpEx only)", be["min_share_npv_pos_ex_wc_pct"] / 100.0, f"OEE = {be['oee_at_npv_pos_ex_wc_pct']:.1f}%, {be['good_at_npv_pos_ex_wc_uday']:.0f} u/d"),
+        ("Winding-Only 3-Yr NPV > 0 (no WC)", be["min_share_wind_only_3y_npv_pos_pct"] / 100.0, f"OEE = {be['oee_at_wind_only_3y_npv_pos_pct']:.1f}%, {be['good_at_wind_only_3y_npv_pos_uday']:.0f} u/d"),
+        ("Winding-Only 5-Yr NPV > 0 (no WC)", be["min_share_wind_only_5y_npv_pos_pct"] / 100.0, f"100% 5-Yr NPV = +{be['wind_only_5y_npv_100_lakh']:.2f} L"),
+    ]
+    for offset, (lbl, val, note) in enumerate(be_rows, start=26):
+        ws_sens.cell(row=offset, column=1, value=lbl).font = BOLD_FONT
+        ws_sens.cell(row=offset, column=2, value=val).number_format = "0.0%"
+        ws_sens.cell(row=offset, column=3, value=note).font = BODY_FONT
         for cc in (1, 2, 3):
-            ws_sens.cell(row=rr, column=cc).fill = HIGHLIGHT_FILL
-            ws_sens.cell(row=rr, column=cc).border = THIN_BORDER
+            ws_sens.cell(row=offset, column=cc).fill = WARN_FILL if "Winding-Only 3-Yr" in lbl else HIGHLIGHT_FILL
+            ws_sens.cell(row=offset, column=cc).border = THIN_BORDER
 
-    # Fair Option C Comparison Table (rows 29+)
-    c_hdr = ["Case", "Horizon (Yrs)", "Opt B NPV (Live)", "Opt C NPV (Live)", "B - C Spread", "Method / Fairness Note"]
+    # Fair Option C Comparison Table (C1–C12, LIVE EXCEL NPV!)
+    c_hdr = ["Case ID", "Logistics?", "Horizon", "Opt B NPV (Live)", "Opt C NPV (Live)", "B - C Spread", "Method / Fairness Note"]
     for j, h in enumerate(c_hdr, start=1):
-        ws_sens.cell(row=29, column=j, value=h)
-    style_header_row(ws_sens, 29, 1, 6)
-    for idx, case in enumerate(fin["fair_capex_tests"]["cases"], start=30):
-        # Put raw B/C cash flows in hidden/reference columns K..P? Simpler: write formula directly with NPV over explicit literal cells in K..P
+        ws_sens.cell(row=32, column=j, value=h)
+    style_header_row(ws_sens, 32, 1, 7)
+    for t in range(6):
+        ws_sens.cell(row=32, column=11 + t, value=f"B_Y{t}")
+        ws_sens.cell(row=32, column=17 + t, value=f"C_Y{t}")
+    style_header_row(ws_sens, 32, 11, 22)
+
+    for idx, case in enumerate(fin["fair_capex_tests"]["cases"], start=33):
         ws_sens.cell(row=idx, column=1, value=case["case_id"]).font = BOLD_FONT
-        ws_sens.cell(row=idx, column=2, value=case["horizon_yrs"]).number_format = "0"
-        # Reference columns K..P (B) and Q..V (C) for live Excel NPV
+        ws_sens.cell(row=idx, column=2, value=case["group"]).font = BODY_FONT
+        ws_sens.cell(row=idx, column=3, value=case["horizon_yrs"]).number_format = "0"
         for t, v in enumerate(case["b_cfs"]):
             ws_sens.cell(row=idx, column=11 + t, value=v).number_format = "#,##0.0"
         for t, v in enumerate(case["c_cfs"]):
             ws_sens.cell(row=idx, column=17 + t, value=v).number_format = "#,##0.0"
         end_b = get_column_letter(11 + len(case["b_cfs"]) - 1)
         end_c = get_column_letter(17 + len(case["c_cfs"]) - 1)
-        ws_sens.cell(row=idx, column=3, value=f"=K{idx}+NPV($B$5,L{idx}:{end_b}{idx})").number_format = "+#,##0.0;-#,##0.0;0.0"
-        ws_sens.cell(row=idx, column=4, value=f"=Q{idx}+NPV($B$5,R{idx}:{end_c}{idx})").number_format = "+#,##0.0;-#,##0.0;0.0"
-        ws_sens.cell(row=idx, column=5, value=f"=C{idx}-D{idx}").number_format = "+#,##0.0;-#,##0.0;0.0"
-        ws_sens.cell(row=idx, column=6, value=case["notes"]).font = BODY_FONT
-        for col_i in range(1, 7):
+        ws_sens.cell(row=idx, column=4, value=f"=K{idx}+NPV($B$5,L{idx}:{end_b}{idx})").number_format = "+#,##0.0;-#,##0.0;0.0"
+        ws_sens.cell(row=idx, column=5, value=f"=Q{idx}+NPV($B$5,R{idx}:{end_c}{idx})").number_format = "+#,##0.0;-#,##0.0;0.0"
+        ws_sens.cell(row=idx, column=6, value=f"=D{idx}-E{idx}").number_format = "+#,##0.0;-#,##0.0;0.0"
+        ws_sens.cell(row=idx, column=7, value=case["notes"]).font = BODY_FONT
+        for col_i in range(1, 8):
             ws_sens.cell(row=idx, column=col_i).border = THIN_BORDER
-            if idx % 2 == 1:
+            if case["group"] == "Excl. Logistics":
+                ws_sens.cell(row=idx, column=col_i).fill = WARN_FILL
+            elif idx % 2 == 0:
                 ws_sens.cell(row=idx, column=col_i).fill = ALT_FILL
-    # Label reference cash flow columns
-    for t in range(6):
-        ws_sens.cell(row=29, column=11 + t, value=f"B_Y{t}")
-        ws_sens.cell(row=29, column=17 + t, value=f"C_Y{t}")
-    style_header_row(ws_sens, 29, 11, 22)
     ws_sens.freeze_panes = "A5"
     autofit_columns(ws_sens)
 
@@ -881,7 +1012,7 @@ def build_excel_scorecard(s: dict, fin: dict) -> Path:
 
     # 9. Financial_Capex_Bridge
     ws8 = wb.create_sheet("Financial_Capex_Bridge")
-    ws8["A1"] = "3-Year Strategic Capex Baseline (Original As-Coded; See Sensitivity_Capex_Tests for Fair Cases)"
+    ws8["A1"] = "3-Yr Capex Baseline: Whole Turnaround Programme vs. Winding-Only vs. Option C (Incl. Logistics)"
     ws8["A1"].font = TITLE_FONT
     ws8.cell(row=3, column=1, value="Discount Rate (WACC)").font = BOLD_FONT
     ws8.cell(row=3, column=2, value=0.12).number_format = "0.0%"
@@ -894,8 +1025,9 @@ def build_excel_scorecard(s: dict, fin: dict) -> Path:
     style_header_row(ws8, 5, 1, 8)
     opt_list = [
         ("A. Status Quo Overtime & PTL", opts["status_quo_ot"]["cash_flows"], "Never"),
-        ("B. INR 80 L Turnaround (100% Assumed Target)", opts["turnaround_80l"]["cash_flows"], opts["turnaround_80l"]["payback_yrs"]),
-        ("C. INR 4.5 Cr Line (Orig; no WC/residual)", opts["new_line_450l"]["cash_flows"], ">3 yr"),
+        ("B1. Whole Turnaround Programme (INR 80 L, incl. Log.+WC)", opts["turnaround_80l"]["cash_flows"], opts["turnaround_80l"]["payback_yrs"]),
+        ("B2. Winding-Only Case (INR 80 L, OT+Scrap, no Log./WC)", opts["winding_only_80l"]["cash_flows"], opts["winding_only_80l"]["payback_yrs"]),
+        ("C. Option C Orig (INR 4.5 Cr, incl. same Log., no WC/res.)", opts["new_line_450l"]["cash_flows"], ">3 yr"),
     ]
     for idx, (name, cfs, pb) in enumerate(opt_list, start=6):
         ws8.cell(row=idx, column=1, value=name).font = BOLD_FONT
@@ -915,6 +1047,8 @@ def build_excel_scorecard(s: dict, fin: dict) -> Path:
             if idx == 7:
                 cell.fill = HIGHLIGHT_FILL
                 cell.font = BOLD_FONT
+            elif idx == 8:
+                cell.fill = WARN_FILL
 
     w = fin["cts_waterfall_inr_unit"]
     cts_df = pd.DataFrame([
@@ -923,14 +1057,14 @@ def build_excel_scorecard(s: dict, fin: dict) -> Path:
         ("Baseline Scrap & Rework", w["baseline_scrap_rework"]),
         ("Baseline Outbound Freight & Rush", w["baseline_freight_rush"]),
         ("Baseline Claims & Reverse Returns", w["baseline_claims_reverse"]),
-        ("Less: OT Saving (Assumed Target 72%)", -w["saving_ot_cut"]),
-        ("Less: Quality/Scrap Saving (Assumed Target 68%)", -w["saving_quality_scrap"]),
-        ("Less: FTL/Milk-Run Saving (Assumed Target)", -w["saving_ftl_milkrun"]),
-        ("Less: Claims/Reverse Saving (Assumed Target 42%)", -w["saving_claims_reverse"]),
+        ("Less: OT Saving (Winding; Assumed Target 72%)", -w["saving_ot_cut"]),
+        ("Less: Quality/Scrap Saving (Winding; Assumed Target 68%)", -w["saving_quality_scrap"]),
+        ("Less: FTL/Milk-Run Saving (Logistics; Assumed Target)", -w["saving_ftl_milkrun"]),
+        ("Less: Claims/Reverse Saving (Logistics; Assumed Target 42%)", -w["saving_claims_reverse"]),
     ], columns=["Cost_to_Serve_Component", "INR_per_Unit"])
-    r8 = write_df_to_sheet(ws8, cts_df, 11, fmt_map={"INR_per_Unit": "+#,##0.0;-#,##0.0;0.0"})
+    r8 = write_df_to_sheet(ws8, cts_df, 12, fmt_map={"INR_per_Unit": "+#,##0.0;-#,##0.0;0.0"})
     ws8.cell(row=r8 - 1, column=1, value="ASSUMED TARGET TOTAL CTS (Live SUM)").font = BOLD_FONT
-    ws8.cell(row=r8 - 1, column=2, value=f"=SUM(B12:B{r8-2})").number_format = "#,##0.0"
+    ws8.cell(row=r8 - 1, column=2, value=f"=SUM(B13:B{r8-2})").number_format = "#,##0.0"
     ws8.cell(row=r8 - 1, column=2).font = BOLD_FONT
     ws8.cell(row=r8 - 1, column=1).fill = HIGHLIGHT_FILL
     ws8.cell(row=r8 - 1, column=2).fill = HIGHLIGHT_FILL
@@ -951,11 +1085,11 @@ def main() -> None:
     s = load_summaries()
     fin = compute_financial_bridge(s)
 
-    # Save CSV exports for sensitivity & fair Capex tests
     pd.DataFrame(fin["sensitivity"]["table_0_to_100"]).to_csv(RESULTS_DIR / "fin_sensitivity_table.csv", index=False)
     fair_rows = [
         {
             "case_id": c["case_id"],
+            "group": c["group"],
             "horizon_yrs": c["horizon_yrs"],
             "b_npv_lakh": c["b_npv_lakh"],
             "c_npv_lakh": c["c_npv_lakh"],
@@ -966,7 +1100,6 @@ def main() -> None:
     ]
     pd.DataFrame(fair_rows).to_csv(RESULTS_DIR / "fin_capex_fairness_tests.csv", index=False)
 
-    # Persist JSON without huge curve array inside master_kpis.json
     fin_json = {k: v for k, v in fin.items() if k != "_fine_curve"}
     (RESULTS_DIR / "summary_finance.json").write_text(json.dumps(fin_json, indent=2), encoding="utf-8")
     master = {**s, "finance": fin_json}
@@ -976,11 +1109,12 @@ def main() -> None:
     build_excel_scorecard(s, fin)
 
     be = fin["sensitivity"]["breakeven"]
+    sp = fin["opex_split_lakh_yr"]
     print(
-        f"[FIN]  CTS INR {fin['cts_waterfall_inr_unit']['baseline_total_cts']:.1f} -> "
-        f"{fin['cts_waterfall_inr_unit']['post_total_cts']:.1f}/u (assumed target) | "
-        f"BE 1,200 u/d={be['min_share_1200_uday_pct']:.1f}% | "
-        f"BE NPV>0={be['min_share_npv_pos_incl_wc_pct']:.1f}% (ex-WC: {be['min_share_npv_pos_ex_wc_pct']:.1f}%)"
+        f"[FIN]  Whole={sp['whole_programme_total_lakh_yr']:.2f} L/yr "
+        f"(Wind={sp['winding_only_total_lakh_yr']:.2f} L [{sp['winding_only_share_pct']:.1f}%] | "
+        f"Log={sp['logistics_total_lakh_yr']:.2f} L [{sp['logistics_share_pct']:.1f}%]) | "
+        f"Wind-Only 3Y NPV={be['wind_only_3y_npv_100_lakh']:+.2f} L (BE {be['min_share_wind_only_3y_npv_pos_pct']:.1f}%)"
     )
 
 
