@@ -2,74 +2,80 @@
 
 **Document Owner:** Operations Turnaround & PMO Steering Committee  
 **Scope:** Pune (Chakan) Plant · 3 RDCs (Bengaluru, Hyderabad, Ahmedabad) · 60 Distributors  
-**Capital Request:** `INR 80.0 Lakh` (16-Week Turnaround & ABC Racking) vs. Defer `INR 4.5 Cr` New Line  
+**Capital Decision:** `INR 80.0 Lakh` (16-Week Turnaround) vs. `INR 4.5 Cr` (`INR 450.0 L`) New Line  
+**Data Caveat:** All data is **simulated** (`seed=42`). Night-shift quality/downtime variance and the Day-61 drift were **built into `src/01_generate_data.py`**. All "after" / post-project metrics are **`assumed target`** planning inputs, not observed results.
 
 ---
 
-## 1. Situation & Burning Platform
+## 1. Situation & Headline Break-Even Findings
 
-ApexMotion operates at `30,000 units/month` (`1,200 units/day`, `45.0 sec` Takt) across 15 SKUs in 3 motor platforms. Operational instability at the **Stator Winding & Varnishing (S2)** bottleneck suppresses good output to **`925 units/day`**, driving chronic overtime (`514 hr/month`), rush PTL freight (`42.1%` of shipments), bloated FG inventory (`32 days` DOI), and **`79.4%` OTIF** — risking key distributor accounts ahead of peak summer demand.
+ApexMotion targets `30,000 units/month` (`1,200 units/day`, `45.0 sec` Takt) across 15 SKUs. At the simulated **Stator Winding & Varnishing (S2)** bottleneck, good output sits at **`925 units/day`** (`61.7%` OEE), below demand.
 
-| Baseline Crisis Indicator | Current Value | Target | Financial / Customer Exposure |
+Before approving `INR 80.0 L` or `INR 4.5 Cr`, we test **what share of the assumed gains must actually materialize** (keeping the **full `INR 80.0 L` cost fixed** and scaling A, P, Q, OpEx, and WC release consistently):
+
+| Break-Even Check | Minimum Share of Assumed Gains | Winding OEE | Note |
 | :--- | :---: | :---: | :--- |
-| Winding OEE (A × P × Q) | `61.7%` | `85.5%` | `-275 units/day` capacity deficit |
-| Dynamic Balance `Cpk` (Overall / Night) | `1.14` / `0.67` | `≥ 1.33` | `1.56%` OOS; `6.09%` Night reject rate |
-| Network OTIF | `79.4%` | `95.7%` | `12.8%` late, `4.9%` short-ship, `2.8%` damage |
-| Outbound Cube Utilization | `68.7%` (Cube-Out) | `89.0%` | `INR 9.6 L/yr` rush surcharge; high PTL rate |
-| Cash-to-Cash Cycle | `40 days` | `18 days` | `INR 230.8 L` cash trapped in excess FG DOI |
+| **Hit `1,200 good units/day`** | **`78.3%`** | **`80.0%`** | `75%` (`1,187.6 u/d`) still falls `12 u/d` short |
+| **Positive 3-Yr NPV (incl. 75% WC)** | **`19.2%`** | **`66.0%`** | Pre-tax @12% WACC, full `INR 80.0 L` cost |
+| **Positive 3-Yr NPV (OpEx only, ex-WC)** | **`29.9%`** | **`68.4%`** | Zero one-time working-capital credit |
+
+### Sensitivity Table (`INR 80.0 L` Fixed Year-0 Cost, 12% WACC)
+| Gain Share | OEE | Good u/day | OpEx L/yr | WC Realized (75%) | NPV incl. WC | Payback | NPV ex-WC | Payback ex-WC |
+| :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| `0%` | `61.69%` | `925.3` | `0.00` | `0.0` | `-80.00 L` | `> 3 yr` | `-80.00 L` | `> 3 yr` |
+| `25%` | `67.26%` | `1,009.0` | `31.05` | `43.3` | `+24.07 L` | `1.63 yr` | `-13.19 L` | `2.86 yr` |
+| `50%` | `73.09%` | `1,096.4` | `62.10` | `86.6` | `+128.15 L` | `0.78 yr` | `+53.63 L` | `1.57 yr` |
+| `75%` | `79.17%` | `1,187.6` | `93.15` | `129.8` | `+232.22 L` | `0.52 yr` | `+120.44 L` | `1.14 yr` |
+| `100%` | `85.52%` | `1,282.8` | `124.20` | `173.1` | `+336.29 L` | `0.39 yr` | `+187.26 L` | `0.89 yr` |
 
 ---
 
-## 2. Multi-Function Root-Cause Diagnostics
+## 2. Core Diagnostics & Fair Capex Comparison
 
-1. **Industrial Engineering:** S2 effective cycle time is **`58.4 sec/unit`** (vs. `45.0 sec` Takt), driven by `40.1 min` internal changeovers, `47.0 min/shift` breakdowns, `30.9 min/shift` minor stops, `12.0%` speed loss, and `5.0%` rejects. Functional line layout produces **`62.4%`** balance efficiency across 6 stations; manual **RPW re-balancing** lifts efficiency to **`86.8%`** in **5 stations**.
-2. **Operations Analysis:** **Welch t-test** proves Night-shift rejects (`6.09%`) exceed Day (`4.06%`) significantly (`p = 3.08e-11`). **One-way ANOVA** confirms breakdown escalation in the Night-shift drift regime (`62.9 min/shift` in Days 61–90 vs. `38.7 min` Day baseline, `p = 3.66e-18`). Xbar control charting catches **`20` Rule-1 OOC signals**. FMEA identifies `FM-01` (wire break, RPN `336`), `FM-03` (unbalance, RPN `288`), and `FM-02` (Hi-Pot void, RPN `270`).
-3. **Supply Chain:** Portfolio **WAPE is `12.63%`** (vs. distorted **MAPE `22.42%`** skewed by `AM-IO-05` at `78.9%` MAPE). **Bullwhip variance ratio** escalates `1.00× (POS) → 1.07× (Dist) → 2.21× (RDC) → 2.78× (Plant)`. Safety stock across 15 SKUs totals `9,463 units` (`INR 175.8 L`).
-4. **Logistics & Warehouse:** Random slotting forces **`25.6 km/day`** pick travel and **`4.07 hr`** dock-to-stock. Light/bulky appliances **cube out at `175 cases`** (weigh-out is `418 cases`). **PTL vs. FTL break-even is `128 cases` (`INR 34,428`)**. Consolidating 5 Pune vendors into 1 daily milk-run loop saves **`INR 28.86 L/yr` (`-69.4%`)**.
-
----
-
-## 3. Recommended Action Plan: `INR 80.0 L` 16-Week Turnaround
-
-**Why NOT spend `INR 4.5 Cr` now?** The 3-year NPV (@12% WACC) of the new line is **`INR -127.6 L`**, whereas the `INR 80.0 L` turnaround yields **`INR +336.3 L` NPV**, **`0.39 yr` payback**, **`INR 124.2 L/yr` recurring OpEx savings** (`INR 34.5/unit` CTS reduction), and **`INR 230.8 L`** working capital release.
-
-- **Critical Path (9 tasks, `16.0 wk` deterministic):** `T01 → T02 → T04 → T05 → T06 → T07 → T15 → T16 → T18`.
-- **PERT Risk Posture:** `t_e = 16.55 wk` (`σ = 0.576 wk`), so unbuffered `P(finish ≤ 16 wk)` is only **`17.0%`** (`78.3%` by Week 17). Triggering greedy crashing (`T15` + `T16`, **`+INR 2.6 L`**) compresses baseline duration to **`14.0 wk`** to protect summer peak.
-- **Resource Leveling:** Float-based heuristic shifts non-critical tasks within Total Float (zero slip), cutting peak crew load from **`11` → `9` technicians** (variance `9.21 → 4.03`).
-- **Week-8 EVM Recovery Plan:** Current snapshot shows **`SPI = 0.892`**, **`CPI = 0.949`**, **`EAC = INR 84.28 L`**, **`VAC = INR -4.28 L`**, **`TCPI = 1.133`**. **Corrective action:** Crash `T15` (`INR 1.2 L`) using weekend window, dual-source racking steel (`RSK-01`), and enforce zero-cost local sensor substitutes (`RSK-07`) to pull EAC back inside contingency (`INR 84.0 L` cap).
+1. **Industrial Engineering (Winding Bottleneck):** S2 effective cycle time is **`58.4 s/unit`** (vs. `45.0 s` Takt). Typed **`assumed target`** inputs: SMED `40.0 → 15.0 min`, breakdowns `47.0 → 18.0 min/shift`, minor stops `30.9 → 10.0 min/shift`, speed loss `12% → 4%`, rejects `5% → 1.5%` → projects `85.5%` OEE / `1,283 u/day`. Manual **RPW re-balancing** models **`6 → 5` stations** (`62.4% → 86.8%` efficiency).
+2. **Additional Simulated Diagnostics (Secondary):** Ops SPC/ANOVA shows Night rejects `6.09%` vs. Day `4.06%` (`p = 3.08e-11`, **built into generator**). FMEA avg RPN `198.9 → 40.8` *(assumed target)*. SC projects C2C `40 → 18 d` *(assumed target; `INR 230.8 L` WC release at 100%)*. Logistics projects OTIF `79.4% → 95.7%` and cube util `68.7% → 89%` *(assumed targets)*; cube-out at `175` cases, PTL break-even `128` cases.
+3. **Fair Test of `INR 4.5 Cr` Line (Option C):** The original 3-yr comparison (`B: +336.3 L` vs. `C: -127.6 L`) excluded WC release from C, gave C zero residual value, and included unbacked `+38/+52 L` add-ons. Under fair tests:
+   - **Equal WC & OpEx (3-yr, no add-ons):** `B +336.3 L` vs. `C -101.8 L`.
+   - **Equal WC + 70% Y3 Residual (`INR 315 L`, 10-yr life):** `B +336.3 L` vs. **`C +122.4 L`**.
+   - **5-yr Equal (no residual / 50% residual):** `B +485.7 L` vs. `C +47.6 L` / **`C +175.3 L`**.
+   - **Orig. Upside + Eq. WC + 70% Residual:** `B +336.3 L` vs. **`C +229.6 L`**.
+   - Option C needs **`+INR 161.5 L/yr`** extra margin in Y2–Y5 (5-yr equal, no residual) to tie Option B. **Recommendation:** Execute Option B first; gate Option C on real post-turnaround demand exceeding ~`1,283 u/day`.
 
 ---
 
-## 4. SQDCM Tier-1 / Tier-2 Daily Management Board
+## 3. 16-Week Execution & Week-8 EVM Snapshot
 
-| Pillar | Daily Shopfloor / Network KPI | Tier-1 (Shift, 15 min) | Tier-2 (Plant, Daily 9:00 AM) | Escalation Trigger |
+- **Critical Path (`16.0 wk` deterministic, 9 tasks):** `T01 → T02 → T04 → T05 → T06 → T07 → T15 → T16 → T18`.
+- **PERT Risk Posture:** `t_e = 16.55 wk` (`σ = 0.576 wk`), `P(≤16 wk) = 17.0%`, `P(≤17 wk) = 78.3%`. Crashing `T15` + `T16` (`+INR 2.6 L`) compresses deterministic schedule to **`14.0 wk`**.
+- **Resource Leveling:** Float-based heuristic lowers peak load **`11 → 9` technicians** (zero slip).
+- **Week-8 EVM (`BAC = INR 80.0 L`):** `PV 61.55 L`, `EV 54.91 L`, `AC 57.85 L`, **`SPI 0.892`**, **`CPI 0.949`**, **`EAC INR 84.28 L`**, **`VAC -4.28 L`**, **`TCPI 1.133`**. Hold `5%` (`INR 4.0 L`) contingency outside baseline and crash `T15` if critical path slips >2 days.
+
+---
+
+## 4. SQDCM Tier-1 / Tier-2 Board & RACI
+
+| Pillar | Daily Shopfloor / Network KPI | Tier-1 (Shift, 15 min) | Tier-2 (Daily 9 AM) | Escalation Trigger |
 | :--- | :--- | :--- | :--- | :--- |
-| **S — Safety** | Near-miss / Lock-out Tag-out compliance | Operator check | Maint Lead + EHS | Any incident / panel trip >85% amps |
-| **Q — Quality** | Hi-Pot / Winding reject %, Balance `X̄` | First-piece + barcode scan | Quality Lead | Reject > `3.0%` or any Xbar OOC point |
-| **D — Delivery** | Hourly output vs. `80 u/hr`, Dispatch OTIF | Hour-by-hour board | Ops Mgr + Logistics Mgr | Output < `72 u/hr` or missed FTL cutoff |
-| **C — Cost** | Changeover min, Overtime hr, PTL rush trips | Changeover timer log | Finance + SC Mgr | Changeover > `18 min` or any rush PTL |
-| **M — Morale** | Cross-skill matrix, Night-shift Gemba actions | Shift huddle voice | Plant Head | Unresolved operator blocker > `48 hr` |
-
----
-
-## 5. RACI Matrix
-
-*(R = Responsible, A = Accountable, C = Consulted, I = Informed)*
+| **S — Safety** | Near-miss / LOTO compliance | Operator check | Maint Lead + EHS | Any incident / panel trip >85% amps |
+| **Q — Quality** | Hi-Pot reject %, Balance `X̄` | First-piece + barcode scan | Quality Lead | Reject > `3.0%` or any Xbar OOC point |
+| **D — Delivery** | Hourly output vs. `80 u/hr`, OTIF | Hour-by-hour board | Ops Mgr + Logistics Mgr | Output < `72 u/hr` or missed FTL cutoff |
+| **C — Cost** | Changeover min, OT hr, PTL rush | Changeover timer log | Finance + SC Mgr | Changeover > `18 min` or rush PTL |
+| **M — Morale** | Cross-skill matrix, Night Gemba | Shift huddle voice | Plant Head | Unresolved blocker > `48 hr` |
 
 | Workstream / Deliverable | IE | Ops | SC | Logistics | PMO | Finance |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
 | SMED Tooling & RPW Line Re-Balancing (`T02, T04–T06, T15`) | **R** | **A** | I | I | C | C |
-| TPM, Night-Shift SPC & Poka-Yoke Sustainment (`T07–T10`) | C | **A/R** | I | I | C | I |
-| Vendor Dual-Sourcing, MRP & Safety Stock Reset (`T03, T12`) | I | C | **A/R** | C | C | C |
-| ABC Racking, Milk-Run & Fixed FTL Calendar (`T11, T13, T14, T17`) | C | I | C | **A/R** | C | I |
-| CPM/PERT Tracking, EVM Governance & Change Control (`T01, T18`) | C | C | C | C | **A/R** | C |
+| TPM, Night-Shift SPC & Poka-Yoke (`T07–T10`) | C | **A/R** | I | I | C | I |
+| Vendor Dual-Sourcing & MRP Reset (`T03, T12`) | I | C | **A/R** | C | C | C |
+| ABC Racking, Milk-Run & FTL Calendar (`T11, T13, T14, T17`) | C | I | C | **A/R** | C | I |
+| CPM/PERT, EVM & Change Control (`T01, T18`) | C | C | C | C | **A/R** | C |
 | Capex Stage-Gate, `INR 80 L` Budget & WC Tracking | I | I | C | I | C | **A/R** |
 
 ---
 
-## 6. Change Control & 30-60-90 Day Rollout
+## 5. Change Control & 30-60-90 Day Gate Plan
 
-- **Change Control Protocol:** Any scope/cost change `> INR 1.5 L` or critical-path impact `> 2 days` requires a formal CR logged by PMO, NPV/schedule impact check by Finance, and Steering Committee sign-off within 48 hours. Reserve **`5%` (`INR 4.0 L`)** management contingency outside the `INR 80.0 L` baseline (covering Week-8 EAC projection of `INR 84.28 L`).
-- **Days 1–30 (Stabilize & Baseline):** Launch Tier-1/2 SQDCM huddles, deploy Night-shift supervisor coaching + visual SOPs, lock `RSK-01` backup racking vendor, complete `T01–T04` design & barcode interlock prep, freeze ad-hoc PTL dispatch approvals (Ops + Logistics Director sign-off required).
-- **Days 31–60 (Execute & Retrofit):** Weekend SMED mandrel/clamp installation (`T06`), vacuum varnish degassing retrofit (`T09`), Zone-A ABC racking relocation with 3-day floor safety buffer (`T13`), go live on daily Pune milk-run loop (5 suppliers), and trigger Wk-8 EVM corrective recovery.
-- **Days 61–90 (Sustain & Scale):** Run manual RPW 5-station balance trial (`T15`), execute `1,200 u/day` full-rate stress test (`T16`), activate fixed Mon–Sat FTL dispatch calendar (`T17`), lock WAPE-based S&OP cadence using POS sell-through, and conduct 90-day post-implementation ROI gate review before evaluating future growth Capex.
+- **Change Control:** Changes `> INR 1.5 L` or `> 2 days` on CP require a formal CR, Finance NPV/sensitivity check, and Steering Committee sign-off within 48 hr.
+- **Days 1–30:** Launch SQDCM huddles, coach Night-shift crew, lock backup racking vendor (`RSK-01`), complete `T01–T04` design & barcode prep.
+- **Days 31–60:** Weekend SMED install (`T06`), degassing retrofit (`T09`), Zone-A racking (`T13`), daily Pune milk-run, track actual vs. **`78.3%` OEE gain gate**.
+- **Days 61–90:** 5-station RPW trial (`T15`), `1,200 u/day` stress test (`T16`), fixed Mon–Sat FTL calendar (`T17`), and 90-day post-implementation audit against *actual* (not assumed) OEE, OpEx, and DIO before revisiting Option C (`INR 4.5 Cr`).

@@ -1,14 +1,14 @@
 """
 03_ie_shopfloor_diagnostics.py
 ------------------------------
-Module 1 — Industrial Engineering & Shopfloor Diagnostics (Zero-OR):
+Module 1 — Industrial Engineering & Shopfloor Diagnostics:
   1. Time Study (Observed -> Normal -> Standard Time, sample adequacy check)
-  2. Takt Time vs. Station Effective Cycle Time (before & after turnaround)
-  3. From-To Material Flow Spaghetti Distance (baseline vs. U-cell layout)
+  2. Takt Time vs. Station Effective Cycle Time (baseline & assumed target)
+  3. From-To Material Flow Spaghetti Distance (baseline vs. assumed U-cell layout)
   4. Manual Helgeson-Birnie Ranked Positional Weight (RPW) Line Balancing
   5. OEE & Six Big Losses Waterfall / Pareto (Winding bottleneck)
-  6. SMED Internal -> External Changeover Audit
-  7. Value Stream Mapping (VSM) Lead Time vs. VA Time & PCE
+  6. SMED Internal -> External Changeover Audit (assumed targets)
+  7. Value Stream Mapping (VSM) Lead Time vs. VA Time & PCE (assumed targets)
 
 Outputs:
   - outputs/charts/01_ie_takt_oee_smed_vsm.png (300 DPI)
@@ -352,7 +352,7 @@ def make_chart(
 
     w = 0.36
     b1 = ax.bar(x - w / 2, before_ct, w, color=[CORAL if i == s2_idx else SLATE for i in range(len(x))], label="Before (S2 Effective CT)", edgecolor="white")
-    b2 = ax.bar(x + w / 2, after_ct, w, color=TEAL, label="After Turnaround", edgecolor="white")
+    b2 = ax.bar(x + w / 2, after_ct, w, color=TEAL, label="Assumed Target (Post-Turnaround)", edgecolor="white")
     ax.axhline(45.0, color=NAVY, linestyle="--", linewidth=1.8, label="Takt Time = 45.0 s/unit")
     for bar in b1:
         h = bar.get_height()
@@ -405,7 +405,7 @@ def make_chart(
     ax.text(
         0.98, 0.94,
         f"Baseline OEE: {oee['baseline_oee_pct']:.1f}%\n(A:{oee['baseline_availability_pct']:.1f}% | P:{oee['baseline_performance_pct']:.1f}% | Q:{oee['baseline_quality_pct']:.1f}%)\n"
-        f"Post-Project OEE: {oee['post_oee_pct']:.1f}%\nOutput: {int(oee['baseline_good_units_day'])} → {int(oee['post_good_units_day'])} u/day",
+        f"Assumed Target OEE: {oee['post_oee_pct']:.1f}%\nProjected: {int(oee['baseline_good_units_day'])} → {int(oee['post_good_units_day'])} u/day",
         transform=ax.transAxes,
         ha="right",
         va="top",
@@ -427,7 +427,7 @@ def make_chart(
     ys = np.arange(len(smed_sub))
     ax.barh(ys - 0.18, smed_sub["time_before_min"], height=0.35, color=SLATE, label="Before (Internal = 40.0 min)")
     after_colors = [TEAL if c == "External" else BLUE for c in smed_sub["class_after"]]
-    ax.barh(ys + 0.18, smed_sub["time_after_min"], height=0.35, color=after_colors, label="After Internal = 15.0 min (−62.5%)")
+    ax.barh(ys + 0.18, smed_sub["time_after_min"], height=0.35, color=after_colors, label="Assumed Target Internal = 15.0 min (−62.5%)")
     for i, r in smed_sub.iterrows():
         ax.text(r["time_before_min"] + 0.12, i - 0.18, f"{r['time_before_min']:.1f}", va="center", fontsize=7.5, color="#334155")
         tag = "EXT" if r["class_after"] == "External" else f"{r['time_after_min']:.1f}"
@@ -439,29 +439,29 @@ def make_chart(
     ax.set_xlim(0, 8.0)
     ax.set_title("C. SMED Winding Changeover: Internal → External")
     p_bef = mpatches.Patch(color=SLATE, label="Before (40.0 min)")
-    p_int = mpatches.Patch(color=BLUE, label="After: Reduced Internal")
-    p_ext = mpatches.Patch(color=TEAL, label="After: Externalized (EXT)")
+    p_int = mpatches.Patch(color=BLUE, label="Assumed Target: Internal")
+    p_ext = mpatches.Patch(color=TEAL, label="Assumed Target: External (EXT)")
     ax.legend(handles=[p_bef, p_int, p_ext], loc="lower right", fontsize=7.6, frameon=True, facecolor=BG_LIGHT)
     ax.grid(axis="x", alpha=0.6)
     ax.spines["top"].set_visible(False)
     ax.spines["right"].set_visible(False)
 
-    # Panel 4: VSM Lead Time (NVA Queue Days) Before vs After
+    # Panel 4: VSM Lead Time (NVA Queue Days) Before vs Assumed Target
     ax = axes[1, 1]
     v_labels = [s[0] for s in vsm["steps_before"]]
     vb = [s[1] for s in vsm["steps_before"]]
     va = [s[1] for s in vsm["steps_after"]]
     xv = np.arange(len(v_labels))
     w = 0.36
-    b_v1 = ax.bar(xv - w / 2, vb, w, color=AMBER, label=f"Before ({vsm['total_lead_time_before_days']:.1f} d | VA {vsm['total_va_before_sec']}s)")
-    b_v2 = ax.bar(xv + w / 2, va, w, color=TEAL, label=f"After ({vsm['total_lead_time_after_days']:.1f} d | −{vsm['lead_time_reduction_pct']:.1f}%)")
+    b_v1 = ax.bar(xv - w / 2, vb, w, color=AMBER, label=f"Baseline ({vsm['total_lead_time_before_days']:.1f} d | VA {vsm['total_va_before_sec']}s)")
+    b_v2 = ax.bar(xv + w / 2, va, w, color=TEAL, label=f"Assumed Target ({vsm['total_lead_time_after_days']:.1f} d | −{vsm['lead_time_reduction_pct']:.1f}%)")
     for bar in b_v1:
         ax.text(bar.get_x() + bar.get_width() / 2, bar.get_height() + 0.18, f"{bar.get_height():.1f}", ha="center", va="bottom", fontsize=7.5)
     for bar in b_v2:
         ax.text(bar.get_x() + bar.get_width() / 2, bar.get_height() + 0.18, f"{bar.get_height():.1f}", ha="center", va="bottom", fontsize=7.5, color=TEAL, fontweight="bold")
     ax.text(
         0.50, 0.95,
-        f"PCE Before: {vsm['pce_before_pct']:.3f}%  |  After: {vsm['pce_after_pct']:.3f}%\nRPW Line Eff: {rpw_metrics['baseline_efficiency_pct']:.1f}% → {rpw_metrics['rpw_efficiency_pct']:.1f}% ({rpw_metrics['baseline_stations']}→{rpw_metrics['rpw_stations']} stns)",
+        f"PCE Baseline: {vsm['pce_before_pct']:.3f}%  |  Target: {vsm['pce_after_pct']:.3f}%\nRPW Line Eff: {rpw_metrics['baseline_efficiency_pct']:.1f}% → {rpw_metrics['rpw_efficiency_pct']:.1f}% ({rpw_metrics['baseline_stations']}→{rpw_metrics['rpw_stations']} stns)",
         transform=ax.transAxes,
         ha="center",
         va="top",

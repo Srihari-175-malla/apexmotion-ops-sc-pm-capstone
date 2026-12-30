@@ -1,7 +1,7 @@
 """
 07_project_planning_pmo.py
 --------------------------
-Module 5 — Project Planning, Scheduling & PMO Governance (Zero-OR):
+Module 5 — Project Planning, Scheduling & PMO Governance:
   1. Pure-Python DAG CPM (ES, EF, LS, LF, Total Float, Free Float, Critical Path)
   2. PERT Probabilistic Scheduling (expected t_e, variance, P(finish <= 16 wks)
      via scipy.stats.norm.cdf)
@@ -124,7 +124,7 @@ def run_greedy_crashing(tasks: list[dict], target_dur: float = 14.0) -> list[dic
     Manual greedy analytical Time-Cost Crashing:
     At each 1.0-week step, inspect critical tasks with remaining crash_limit > 0
     and crash the lowest crash_cost_per_wk task on each active critical path.
-    (Zero-OR heuristic: recomputes CPM after each crash step.)
+    (Analytical heuristic: recomputes CPM after each crash step.)
     """
     tmap = {t["task_id"]: t for t in tasks}
     durs = {t["task_id"]: float(t["ml_m_wk"]) for t in tasks}

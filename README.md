@@ -1,123 +1,91 @@
-# ApexMotion Appliances — Integrated Industrial Engineering, Operations, Supply Chain, Logistics & Project Turnaround
+# ApexMotion Appliances — Winding Bottleneck Turnaround & Capex Decision
 
-*Independent Capstone Case Study | Strict Zero-OR | Simulated Data Calibrated to Indian Light-Engineering Benchmarks*
+*Independent Portfolio Case Study | Simulated Data (`seed=42`) Calibrated to Indian Light-Engineering Benchmarks*
 
----
-
-## Executive Overview
-
-**ApexMotion Appliances** manufactures **15 SKUs** across 3 motor platforms (Standard AC, BLDC Eco, Smart IoT BLDC) at its **Pune (Chakan)** plant (`30,000 units/month` = `1,200 units/day` over 25 operating days, 2 shifts × 7.5 net hr/shift, **Takt Time = `45.0 sec/unit`**), distributing via **3 Regional Distribution Centers** (Bengaluru, Hyderabad, Ahmedabad) to **60 distributors** plus warranty reverse returns.
-
-**The Strategic Dilemma:** Management proposed an immediate **INR 4.5 Cr (`INR 450.0 L`)** spend on a new Winding & Assembly line because good output stalled at **`925 units/day`** (~23% short of demand), **Winding OEE** sat at **`61.7%`**, **OTIF** slumped to **`79.4%`**, finished-goods DOI bloated to **`32 days`**, and outbound cube utilization lagged at **`68.7%`**.
-
-**The Recommendation:** **Execute the 16-week, `INR 80.0 L` Turnaround & ABC Warehouse Racking Project FIRST** (SMED, TPM, Poka-Yoke, RPW line balancing, ABC golden-zone racking, daily Pune milk-run, and fixed FTL dispatch calendars) before considering major Capex. This unlocks **`1,283 good units/day`** (exceeding the `1,200 u/day` requirement), **`INR 124.2 L/yr`** in recurring OpEx savings, **`INR 230.8 L`** in working capital release (14 days DIO cut), and delivers **`INR +336.3 L` 3-year NPV** (`0.39 yr` payback) vs. **`INR -127.6 L` NPV** for the premature `INR 4.5 Cr` line.
-
-> **Strict Zero-OR Rule:** Zero linear/integer/routing solvers or metaheuristics are used anywhere in this repository. An automated AST check in [src/run_all.py](src/run_all.py) enforces zero imports of `pulp`, `pyomo`, `ortools`, `gurobi`, `cvxpy`, or `scipy.optimize`. Every result relies on closed-form engineering/SC/PM formulas, `scipy.stats`, manual heuristics (Helgeson-Birnie RPW, greedy analytical CPM crashing, float-based resource leveling), SQLite CTE/window functions, and live-formula Excel reporting.
+> **Data Transparency Note:** **ApexMotion Appliances**, its suppliers, carriers, SKUs, and financials are entirely **fictional and synthetically simulated** (`seed=42`) in [src/01_generate_data.py](src/01_generate_data.py). In particular, the **night-shift quality/downtime penalty and the Day-61 drift signal were deliberately built into the data generator** so SPC and ANOVA demonstrations detect known signals rather than discovering empirical real-world facts. All "after" / post-turnaround numbers entered in code are explicitly labeled **`assumed target`** — they are planning targets, not measured outcomes.
 
 ---
 
-## Executive KPI Master Table
+## The One Story: Fix the Winding Bottleneck Before Spending `INR 4.5 Cr`
 
-*(Every figure below reconciles directly to [outputs/results/master_kpis.json](outputs/results/master_kpis.json) and [outputs/results/ApexMotion_Master_Scorecard.xlsx](outputs/results/ApexMotion_Master_Scorecard.xlsx).)*
+At ApexMotion's Pune (Chakan) plant (`30,000 units/month` = `1,200 units/day`, 2 shifts × 7.5 net hr/shift, **Takt Time = `45.0 sec/unit`**), the **Stator Winding & Varnishing (S2)** station stalls good output at **`925 units/day`** (`61.7%` OEE: `73.8%` Availability × `88.0%` Performance × `95.0%` Quality; effective cycle time **`58.4 s/unit`** vs. `45.0 s` Takt).
 
-| Function | KPI / Metric | Baseline | Post-Turnaround / Target | Impact / Method |
-| :--- | :--- | :---: | :---: | :--- |
-| **IE** | Winding OEE (A × P × Q) | `61.7%` (`73.8% × 88.0% × 95.0%`) | `85.5%` (`90.4% × 96.0% × 98.5%`) | +23.8 pts (SMED + TPM + Poka-Yoke) |
-| **IE** | Good Output (Winding Bottleneck) | `925 units/day` (`58.4 s` eff. CT) | `1,283 units/day` (`42.1 s` eff. CT) | Beats `1,200 u/day` & `45.0 s` Takt |
-| **IE** | SMED Changeover (Internal) | `40.0 min` | `15.0 min` | `-62.5%` (4 elements externalized) |
-| **IE** | Manual RPW Line Balance Efficiency | `62.4%` (`6` stations) | `86.8%` (`5` stations) | `-1` station/shift; SI `52.76 → 18.96` |
-| **IE** | VSM End-to-End Lead Time (PCE) | `32.0 days` (`0.0123%`) | `14.0 days` (`0.0261%`) | `-56.2%` queue wait |
-| **Ops** | Dynamic Balance Capability (`Cpk`) | `1.14` (Day `1.43`, Night `0.67`) | `≥ 1.33` | `20` Xbar OOC flags; `1.56%` OOS |
-| **Ops** | Night vs. Day Reject Rate (Welch t) | Day `4.06%` vs. Night `6.09%` | Closed gap | `t = 7.156`, `p = 3.08e-11` |
-| **Ops** | Breakdown ANOVA (Shift × Drift) | Day `38.7–39.7m`, Night `51.0–62.9m` | Stabilized | `F = 35.925`, `p = 3.66e-18` |
-| **Ops** | FMEA Avg RPN (12 Failure Modes) | `198.9` (Max `336`) | `40.8` (Max `72`) | `-79.5%` risk reduction |
-| **Ops** | Kingman Queue Wait @90% Util | `4.39 min/unit` | `0.98 min/unit` | `-77.7%`; WIP `29,612 → 16,800 u` |
-| **Ops** | Winding Reliability (MTBF / MTTR) | `151.0 min` / `21.3 min` | `285.0 min` / `16.0 min` | TPM autonomous maintenance |
-| **SC** | Forecast Accuracy (WAPE vs. MAPE) | MAPE `22.42%` | WAPE `12.63%` (Bias `+2.21%`) | Exposes `AM-IO-05` trap (`78.9%` vs `49.2%`) |
-| **SC** | Bullwhip Variance Ratio (Plant/POS) | `2.78×` (RDC `2.21×`, Dist `1.07×`) | Target `~1.25×` | Shared POS & fixed order cadence |
-| **SC** | Cash-to-Cash Cycle (`DIO+DSO-DPO`) | `40 days` (`32+46-38`) | `18 days` (`18+42-42`) | Unlocks `INR 230.8 L` cash (DIO cut) |
-| **Log** | Network OTIF (OT × IF × DF) | `79.4%` (`87.2% × 95.1% × 97.2%`) | `95.7%` | Fixed FTL + OEE + pack check-weigher |
-| **Log** | Outbound Truck Cube Utilization | `68.7%` (Wt `43.6%`, Cube-Out) | `89.0%` | PTL break-even: `128 cases` (`INR 34.4k`) |
-| **Log** | ABC Warehouse Pick Travel | `25.6 km/day` (DTS `4.07 hr`) | `14.9 km/day` (DTS `2.32 hr`) | `-41.8%` travel; `-42.9%` DTS |
-| **Log** | Pune Inbound Milk-Run Loop | `INR 41.58 L/yr` (Direct) | `INR 12.72 L/yr` (1 loop/d) | Saves `INR 28.86 L/yr` (`-69.4%`) |
-| **PMO** | CPM / PERT Duration | `16.0 wk` deterministic | PERT `16.55 wk` (`σ = 0.576 wk`) | `P(≤16 wk) = 17.0%`; `P(≤17 wk) = 78.3%` |
-| **PMO** | Greedy Time-Cost Crashing | `16.0 wk` (`INR 80.0 L`) | `14.0 wk` (`INR 82.6 L`) | `+INR 2.6 L` to recover 2 wks |
-| **PMO** | Float-Based Resource Leveling | Peak `11 tech` (Var `9.21`) | Peak `9 tech` (Var `4.03`) | `-18.2%` peak, zero schedule slip |
-| **PMO** | Week-8 EVM (`BAC = INR 80.0 L`) | `PV 61.55 L`, `EV 54.91 L`, `AC 57.85 L` | `EAC INR 84.28 L` (`VAC -4.28 L`) | `SPI 0.892`, `CPI 0.949`, `TCPI 1.133` |
-| **Fin** | Cost-to-Serve (INR/unit) | `INR 1,792.6/unit` | `INR 1,758.1/unit` | Saves `INR 34.5/unit` (`INR 124.2 L/yr`) |
-| **Fin** | 3-Year NPV (@12% WACC) | Status Quo: `INR -85.7 L` | **80L Turnaround: `INR +336.3 L`** | `4.5 Cr` Line: `INR -127.6 L` (PB > 3 yr) |
+Management's proposed reflex is an **`INR 4.5 Cr` (`INR 450.0 L`)** new Winding & Assembly line. This study evaluates executing a **16-week, `INR 80.0 L` turnaround** first (SMED tooling, TPM, Poka-Yoke, and RPW line re-balancing) and tests **how much of the assumed gains must actually materialize** before committing capital.
+
+### Headline Break-Even Findings (Full `INR 80.0 L` Cost Held Fixed)
+
+| Decision Question | Minimum Share of Assumed Gains Required | Corresponding Winding OEE | Good Output / Note |
+| :--- | :---: | :---: | :--- |
+| **Hit `1,200 good units/day` demand** | **`78.3%`** | **`80.0%`** | `75%` realization (`1,187.6 u/d`) falls **12 u/day short** |
+| **Achieve positive 3-Yr NPV (incl. 75% WC release)** | **`19.2%`** | **`66.0%`** | `989 u/day`, @12% WACC, full `INR 80.0 L` cost |
+| **Achieve positive 3-Yr NPV (OpEx savings only, ex-WC)** | **`29.9%`** | **`68.4%`** | `1,026 u/day`, zero working-capital credit |
+
+*Takeaway:* Financially, the `INR 80.0 L` turnaround clears its 12% hurdle even if less than **one-third** of the assumed gains materialize (`29.9%` OpEx-only; `19.2%` including proportional working-capital release). Operationally, however, **deferring capacity expansion requires hitting at least `78.3%` of the assumed OEE gains** (`80.0%` OEE) — making execution discipline on SMED, TPM, and quality the deciding risk.
 
 ---
 
-## Role-by-Role Navigation Index
+## Core Winding Bottleneck Diagnostics (IE)
 
-| Target Role | Primary Code Modules & Outputs | Key Interview Talking Points |
-| :--- | :--- | :--- |
-| **Industrial Engineer** | [src/03_ie_shopfloor_diagnostics.py](src/03_ie_shopfloor_diagnostics.py), Chart 01, Excel `IE_OEE_SMED_VSM` | Standard time w/ PFD, Takt vs. Effective CT, manual RPW (`6→5` stns), SMED (`40→15 min`), Spaghetti (`-53.2%`), VSM PCE |
-| **Operations Manager / Analyst** | [src/04_ops_analysis_and_manager.py](src/04_ops_analysis_and_manager.py), [sql/01_ops_sc_logistics_kpis.sql](sql/01_ops_sc_logistics_kpis.sql), Charts 02–03, Excel `Ops_SPC_Stats` | Xbar-R & p-charts, `Cpk` (`1.43` Day vs. `0.67` Night), Welch t-test, ANOVA, Chi-Square, FMEA, Kingman's curve, MTBF/MTTR |
-| **Supply Chain Manager / Analyst** | [src/05_supply_chain_and_mrp.py](src/05_supply_chain_and_mrp.py), Chart 04, Excel `SC_ABCXYZ_MRP` | 9-box ABC-XYZ, WAPE vs. MAPE trap, Bullwhip (`2.78×`), 2-level MRP explosion (`AM-BL-01`), Safety Stock, C2C (`40→18 d`), Kraljic TLC |
-| **Logistics & Warehouse Manager** | [src/06_logistics_and_warehouse.py](src/06_logistics_and_warehouse.py), Chart 05, Excel `Logistics_OTIF_Freight` | Milk-Run (`INR 28.86 L/yr`), ABC slotting (`-41.8%` travel), OTIF waterfall (`79.4%→95.7%`), FTL/PTL break-even (`128` cases), Cube-Out |
-| **Project Planning Manager (PMO)** | [src/07_project_planning_pmo.py](src/07_project_planning_pmo.py), Chart 06, Excel `Project_CPM_PERT` & `Project_EVM_Risks` | Pure-Python DAG CPM, PERT `norm.cdf`, greedy crashing (`16→14w`), float-based leveling (`11→9` tech), Week-8 EVM S-curve, Risk Register |
+*(Every "after" value below is an **`assumed target`** typed into [src/03_ie_shopfloor_diagnostics.py](src/03_ie_shopfloor_diagnostics.py) or [data/smed_and_fmea.csv](data/smed_and_fmea.csv), except the RPW station assignment which is computed from the modeled precedence elements.)*
 
----
+| Metric | Baseline (Simulated) | Assumed Target / Modeled | Basis |
+| :--- | :---: | :---: | :--- |
+| **Winding Availability** | `73.8%` (`40.1m` CO, `47.0m` BD, `30.9m` MS) | `90.4%` (`15m` CO, `18m` BD, `10m` MS) **`(assumed target)`** | SMED + TPM |
+| **Winding Performance** | `88.0%` (`12.0%` speed loss) | `96.0%` (`4.0%` speed loss) **`(assumed target)`** | Reduced minor stops |
+| **Winding Quality** | `95.0%` (`5.0%` Hi-Pot/rework) | `98.5%` (`1.5%` rejects) **`(assumed target)`** | Poka-Yoke & degassing |
+| **Winding OEE (A × P × Q)** | **`61.7%`** | **`85.5%`** **`(assumed target)`** | Computed from A×P×Q |
+| **Good Output (S2)** | **`925 units/day`** (`58.4 s` eff. CT) | **`1,283 units/day`** (`42.1 s` eff. CT) **`(assumed target)`** | `1,500 max u/d × OEE` |
+| **SMED Internal Changeover** | `40.0 min` | `15.0 min` **`(assumed target)`** | 4 elements externalized |
+| **RPW Line Balance Efficiency** | `62.4%` (`6` stations, SI `52.76`) | `86.8%` (`5` stations, SI `18.96`) *(modeled)* | Manual Helgeson-Birnie RPW |
+| **VSM End-to-End Lead Time** | `32.0 days` (PCE `0.0123%`) | `14.0 days` (PCE `0.0261%`) **`(assumed target)`** | Typed queue-day targets |
 
-## Visual Diagnostics Gallery (300 DPI)
-
-### 1. Industrial Engineering: Takt, OEE Waterfall, SMED & VSM
-![IE Diagnostics](outputs/charts/01_ie_takt_oee_smed_vsm.png)
-
-### 2. Operations Analysis: SPC, Capability (`Cpk`) & ANOVA
-![Ops SPC and Capability](outputs/charts/02_ops_spc_capability_anova.png)
-
-### 3. Operations Management: FMEA RPN, Kingman's Curve & Reliability Pareto
-![Ops FMEA and Kingman](outputs/charts/03_ops_fmea_kingman_reliability.png)
-
-### 4. Supply Chain: ABC–XYZ, WAPE vs. MAPE Trap, Bullwhip & 2-Level MRP
-![Supply Chain Diagnostics](outputs/charts/04_sc_abcxyz_forecast_bullwhip_mrp.png)
-
-### 5. Logistics & Warehouse: OTIF Waterfall, ABC Slotting, FTL/PTL & Carrier Scorecard
-![Logistics Diagnostics](outputs/charts/05_logistics_otif_slotting_freight.png)
-
-### 6. Project Planning & PMO: CPM Gantt, Resource Leveling, PERT/Crashing & Week-8 EVM
-![Project PMO Dashboard](outputs/charts/06_project_gantt_pert_crashing_evm.png)
-
-### 7. Financial Bridge: Cost-to-Serve Waterfall & 3-Year Capex Comparison
-![Financial Decision Bridge](outputs/charts/07_cost_to_serve_and_capex_bridge.png)
+![IE Winding Bottleneck Diagnostics](outputs/charts/01_ie_takt_oee_smed_vsm.png)
 
 ---
 
-## SQL & Excel Reporting Highlights
+## Gain-Share Sensitivity Analysis (Full `INR 80.0 L` Cost)
 
-- **SQLite Analytical Layer** ([sql/01_ops_sc_logistics_kpis.sql](sql/01_ops_sc_logistics_kpis.sql) → [outputs/results/apexmotion.db](outputs/results/apexmotion.db)): 7 production-style CTE & window-function queries exporting monthly rolling OTIF, shift OEE, cumulative downtime Pareto, top Cost-to-Serve SKUs, supplier lead-time CV/risk rank, carrier composite scorecard, and PTL rush freight leakage.
-- **8-Tab Master Excel Scorecard** ([outputs/results/ApexMotion_Master_Scorecard.xlsx](outputs/results/ApexMotion_Master_Scorecard.xlsx)): `Executive_Summary`, `IE_OEE_SMED_VSM`, `Ops_SPC_Stats`, `SC_ABCXYZ_MRP`, `Logistics_OTIF_Freight`, `Project_CPM_PERT`, `Project_EVM_Risks`, and `Financial_Capex_Bridge` — styled with navy headers, INR formats, autofit columns, freeze panes, and **live Excel formulas** (`SUM`, `AVERAGE`, delta ratios, `SV/CV/SPI/CPI/EAC/ETC/VAC/TCPI`, and `NPV`).
+All related benefits — Availability, Performance, Quality, recurring OpEx savings (`INR 124.2 L/yr` at 100% assumed target), and working-capital release (`INR 230.8 L` at 100% assumed target; **75% realized** as `50%` in Year 1 + `25%` in Year 2) — are scaled linearly together from `0%` to `100%`. Year-0 cost stays fixed at the **full `INR 80.0 L`**. Source: [outputs/results/fin_sensitivity_table.csv](outputs/results/fin_sensitivity_table.csv) and Excel tab `Sensitivity_Capex_Tests`.
+
+| Gain Share | Winding OEE | Good Units / Day | OpEx Saving (`INR L/yr`) | WC Realized 75% (`INR L`) | 3-Yr NPV incl. WC (`INR L`) | Payback (incl. WC) | 3-Yr NPV OpEx-Only (`INR L`) | Payback (ex-WC) |
+| :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **`0%`** | `61.69%` | `925.3` | `0.00` | `0.0` | `-80.00` | `> 3 yr` | `-80.00` | `> 3 yr` |
+| **`25%`** | `67.26%` | `1,009.0` | `31.05` | `43.3` | `+24.07` | `1.63 yr` | `-13.19` | `2.86 yr` |
+| **`50%`** | `73.09%` | `1,096.4` | `62.10` | `86.6` | `+128.15` | `0.78 yr` | `+53.63` | `1.57 yr` |
+| **`75%`** | `79.17%` | `1,187.6` | `93.15` | `129.8` | `+232.22` | `0.52 yr` | `+120.44` | `1.14 yr` |
+| **`100%`** | `85.52%` | `1,282.8` | `124.20` | `173.1` | `+336.29` | `0.39 yr` | `+187.26` | `0.89 yr` |
+
+*Note:* All cash flows are **pre-tax, unlevered** at **12% WACC**. Year-1 OpEx realization is ramped at **`72%`**, Years 2–3 at **`100%`**.
 
 ---
 
-## Repository Structure
+## Is the `INR 4.5 Cr` Line Compared Fairly? (Assumptions Audit & 6 Stress Tests)
 
-```text
-apexmotion-ops-sc-pm-capstone/
-├── data/                                # 9 deterministically generated CSVs (seed=42)
-├── sql/01_ops_sc_logistics_kpis.sql     # SQLite CTE & window-function KPI suite
-├── src/
-│   ├── 01_generate_data.py              # Seeded generator calibrated to Indian benchmarks
-│   ├── 02_sql_kpi_layer.py              # SQLite loader + query executor
-│   ├── 03_ie_shopfloor_diagnostics.py   # Module 1: IE (Time Study, RPW, OEE, SMED, VSM)
-│   ├── 04_ops_analysis_and_manager.py   # Module 2: Ops (SPC, Cpk, ANOVA, FMEA, Kingman)
-│   ├── 05_supply_chain_and_mrp.py       # Module 3: SC (ABC-XYZ, WAPE/MAPE, Bullwhip, MRP)
-│   ├── 06_logistics_and_warehouse.py    # Module 4: Logistics (Milk-Run, Slotting, OTIF, FTL)
-│   ├── 07_project_planning_pmo.py       # Module 5: PMO (CPM, PERT, Crashing, Leveling, EVM)
-│   ├── 08_financial_bridge_and_excel.py # CTS waterfall, 3-yr NPV, 8-tab Excel workbook
-│   └── run_all.py                       # Zero-OR AST audit + sequential pipeline runner
-├── outputs/
-│   ├── charts/                          # 7 high-res 300 DPI PNG dashboards
-│   └── results/                         # apexmotion.db, Excel workbook, CSVs, master_kpis.json
-├── docs/
-│   ├── EXECUTIVE_PLAYBOOK.md            # 2-page Exec Brief, SQDCM, RACI & 30-60-90 rollout
-│   └── INTERVIEW_DEFENSE_NOTES.md       # Role-by-role formula defense + 2-min pitch script
-├── requirements.txt
-└── .gitignore
-```
+### Assumptions Previously Baked into Option C (`INR 450.0 L` New Line)
+Auditing [src/08_financial_bridge_and_excel.py](src/08_financial_bridge_and_excel.py) showed that the original 3-year baseline comparison was **asymmetric against Option C**:
+1. **Working-capital omission:** Credited `75%` of the `INR 230.8 L` WC release (`INR 173.1 L`) to Option B (`INR 80 L`), while giving **`INR 0`** to Option C.
+2. **Zero residual value:** Charged `100%` of `INR 450 L` upfront in Year 0 with **`INR 0` salvage/residual value** after only 3 years of a typical ~10-year equipment life.
+3. **Unbacked typed-in upside:** Added `1.18×` OpEx + `INR 38.0 L` (Year 2) and `1.25×` OpEx + `INR 52.0 L` (Year 3) with **no underlying demand-growth model**.
+4. **Build-time lag:** Year 1 credited `25%` of OpEx savings to Option C (12-month build) vs. `72%` to Option B (16-week turnaround).
+5. **Pre-tax unlevered basis:** Depreciation tax shields and extra ongoing maintenance on the new line are excluded consistently across Options A, B, and C.
+
+### 6-Case Fair Comparison (Pre-Tax, 12% WACC, `INR Lakh`)
+Source: [outputs/results/fin_capex_fairness_tests.csv](outputs/results/fin_capex_fairness_tests.csv).
+
+| Case | Horizon | Option B (`INR 80 L`) NPV | Option C (`INR 4.5 Cr`) NPV | Spread (`B − C`) | What Changed |
+| :--- | :---: | :---: | :---: | :---: | :--- |
+| **C1. Original 3-yr** *(asymmetric)* | `3 yr` | `+336.3` | `-127.6` | `+463.9` | Original coded case (no WC/residual on C; includes `+38/+52 L` add-ons) |
+| **C2. Equal WC & OpEx** | `3 yr` | `+336.3` | `-101.8` | `+438.1` | Removes arbitrary add-ons; gives C same 75% WC (delayed 1 yr for build) |
+| **C3. +70% Y3 Residual on C** | `3 yr` | `+336.3` | **`+122.4`** | `+213.9` | Straight-line residual on C (`7/10 × 450 = INR 315 L`); B kept at `INR 0` |
+| **C4. 5-yr Horizon (no resid.)** | `5 yr` | `+485.7` | `+47.6` | `+438.1` | Equal recurring OpEx & 75% WC over 5 years; no residual credit |
+| **C5. 5-yr + 50% Residual on C** | `5 yr` | `+485.7` | **`+175.3`** | `+310.4` | 5-yr horizon + straight-line residual on C (`5/10 × 450 = INR 225 L`) |
+| **C6. Orig. Upside + Eq. WC + 70% Res.** | `3 yr` | `+336.3` | **`+229.6`** | `+106.7` | Most favorable case for C (keeps `+38/+52 L` & `1.18×/1.25×` + WC + residual) |
+
+**What the fair tests show:**
+- Once WC release and residual life are treated fairly, **the `INR 4.5 Cr` line is *not* NPV-negative** (`+122.4 L` to `+229.6 L` in C3/C5/C6). Earlier negative NPV (`-127.6 L`) was largely an artifact of the 3-year cutoff.
+- However, **Option B (`INR 80 L`) still projects a higher NPV in all 6 cases** (`+106.7 L` to `+463.9 L` spread). For Option C to tie Option B purely on cash flow, extra capacity would need to generate **`+INR 161.5 L/yr`** of incremental contribution margin in Years 2–5 (5-yr equal, no residual) or **`+INR 290.3 L/yr`** in Years 2–3 (3-yr equal WC). *Bottom line:* Sequence Option B first; trigger Option C if sustained demand grows past the ~`1,283 u/day` ceiling.
+
+![Capex Decision, Sensitivity & Fair Option C Tests](outputs/charts/07_cost_to_serve_and_capex_bridge.png)
 
 ---
 
@@ -128,10 +96,46 @@ pip install -r requirements.txt
 python src/run_all.py
 ```
 
-Running `src/run_all.py` audits zero forbidden OR imports across `src/*.py`, regenerates all 9 CSVs (`seed=42`), builds `apexmotion.db`, exports all 7 PNG charts and `ApexMotion_Master_Scorecard.xlsx`, and prints the reconciled Executive Master KPI Summary Table.
+`src/run_all.py` verifies no forbidden OR solver imports exist across `src/*.py`, regenerates all 9 simulated CSVs (`seed=42`), builds [apexmotion.db](outputs/results/apexmotion.db), outputs all 7 PNG charts and the **9-tab live-formula Excel scorecard** [ApexMotion_Master_Scorecard.xlsx](outputs/results/ApexMotion_Master_Scorecard.xlsx) (including `Sensitivity_Capex_Tests`), and prints the summary table.
 
 ---
 
-## Disclaimer
+## Additional Analyses
 
-*This is an independent portfolio capstone case study. **ApexMotion Appliances**, its suppliers, carriers, SKUs, and financial figures are entirely **fictional and synthetically simulated** (`seed=42`), calibrated to realistic Indian light-engineering and fan/motor manufacturing benchmarks (INR values, Pune–Chakan industrial corridor).*
+*(Supporting modules retained intact in the repository — separate from the core bottleneck & capex decision story above. Remember: **all "after" values below are `assumed target` planning inputs**, and the night-shift / Day-61 effects are **injected by the simulator**.)*
+
+| Domain | Module & Outputs | Headline Simulated / Assumed-Target Figures |
+| :--- | :--- | :--- |
+| **Ops Quality & Queueing** | [src/04_ops_analysis_and_manager.py](src/04_ops_analysis_and_manager.py), Excel `Ops_SPC_Stats` | Balance `Cpk = 1.14` (Day `1.43`, Night `0.67` — **injected**); Welch `p = 3.08e-11`, ANOVA `p = 3.66e-18` (**injected**); `20` Xbar OOC; FMEA avg RPN `198.9 → 40.8` *(assumed target)*; Kingman wait @90% `4.39 → 0.98 min` *(assumed target `ca/cs`)*; MTBF `151 → 285 min` / MTTR `21.3 → 16 min` *(assumed target)* |
+| **Supply Chain & MRP** | [src/05_supply_chain_and_mrp.py](src/05_supply_chain_and_mrp.py), Excel `SC_ABCXYZ_MRP` | 9-box ABC-XYZ (15 SKUs); WAPE `12.63%` vs. MAPE `22.42%` (Bias `+2.21%`, `AM-IO-05` `78.9%` MAPE trap); Bullwhip `2.78×` (Plant/POS); 2-level MRP (`AM-BL-01`, 12 wks); C2C `40 d → 18 d` *(assumed target; projects `INR 230.8 L` WC release)* |
+| **Logistics & Warehouse** | [src/06_logistics_and_warehouse.py](src/06_logistics_and_warehouse.py), Excel `Logistics_OTIF_Freight` | OTIF `79.4% → 95.7%` *(assumed target recovery shares)*; Outbound cube util `68.7% → 89%` *(assumed target; cube-out @ `175` cases, PTL break-even `128` cases)*; ABC pick travel `25.6 → 14.9 km/day` *(assumed target)*; Pune milk-run projects `INR 28.86 L/yr` savings *(assumed loop cost)* |
+| **Project PMO (16-Wk Plan)** | [src/07_project_planning_pmo.py](src/07_project_planning_pmo.py), Excel `Project_CPM_PERT` & `Project_EVM_Risks` | 18-task DAG CPM `16.0 wk`; PERT `16.55 wk` (`σ = 0.576`, `P(≤16w) = 17.0%`); greedy crashing `16 → 14 wk` (`+INR 2.6 L`); float-based leveling peak `11 → 9` tech; Wk-8 EVM (`BAC 80.0 L`): `SPI 0.892`, `CPI 0.949`, `EAC INR 84.28 L`, `TCPI 1.133` |
+| **SQL KPI Layer** | [sql/01_ops_sc_logistics_kpis.sql](sql/01_ops_sc_logistics_kpis.sql), [src/02_sql_kpi_layer.py](src/02_sql_kpi_layer.py) | 7 SQLite CTE/window-function queries → `outputs/results/sql_*.csv` |
+| **Governance & Prep Docs** | [docs/EXECUTIVE_PLAYBOOK.md](docs/EXECUTIVE_PLAYBOOK.md), [docs/INTERVIEW_DEFENSE_NOTES.md](docs/INTERVIEW_DEFENSE_NOTES.md) | 2-page exec brief, SQDCM board, RACI, 30-60-90 rollout & role-by-role formula notes |
+
+### Additional Charts (300 DPI)
+
+![Ops SPC and Capability](outputs/charts/02_ops_spc_capability_anova.png)
+![Ops FMEA and Kingman](outputs/charts/03_ops_fmea_kingman_reliability.png)
+![Supply Chain Diagnostics](outputs/charts/04_sc_abcxyz_forecast_bullwhip_mrp.png)
+![Logistics Diagnostics](outputs/charts/05_logistics_otif_slotting_freight.png)
+![Project PMO Dashboard](outputs/charts/06_project_gantt_pert_crashing_evm.png)
+
+---
+
+## Repository Structure
+
+```text
+apexmotion-ops-sc-pm-capstone/
+├── data/                                # 9 simulated CSVs (seed=42)
+├── sql/01_ops_sc_logistics_kpis.sql     # SQLite CTE & window-function KPI queries
+├── src/                                 # Scripts 01–08 + run_all.py (solver-free AST audit)
+├── outputs/
+│   ├── charts/                          # 7 PNG dashboards (300 DPI)
+│   └── results/                         # apexmotion.db, 9-tab Excel, CSVs, master_kpis.json
+├── docs/                                # Executive Playbook & Interview Defense Notes
+├── requirements.txt
+└── .gitignore
+```
+
+*No external optimization solvers (`pulp`, `pyomo`, `ortools`, `gurobi`, `cvxpy`, `scipy.optimize`) are used anywhere; [src/run_all.py](src/run_all.py) checks this automatically via AST.*

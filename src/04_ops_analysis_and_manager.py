@@ -1,7 +1,7 @@
 """
 04_ops_analysis_and_manager.py
 ------------------------------
-Module 2 — Operations Analysis & Management (Zero-OR):
+Module 2 — Operations Analysis & Management:
   1. SPC Control Charts: Xbar-R chart (dynamic balance residual, n=5) with OOC flags
      & p-chart (Hi-Pot/winding defect proportion) split by Day vs. Night shift
   2. Process Capability: Cp, Cpk, Pp, Ppk vs. spec [LSL=2.0, USL=12.0 mg-mm]
@@ -424,7 +424,7 @@ def make_chart_fmea_kingman(fmea_df: pd.DataFrame, king: dict, pl_df: pd.DataFra
     fs = fmea_df.sort_values("rpn_before", ascending=True).reset_index(drop=True)
     y = np.arange(len(fs))
     ax.barh(y - 0.19, fs["rpn_before"], height=0.36, color=CORAL, alpha=0.88, label="Before RPN")
-    ax.barh(y + 0.19, fs["rpn_after"], height=0.36, color=TEAL, alpha=0.92, label="After Poka-Yoke")
+    ax.barh(y + 0.19, fs["rpn_after"], height=0.36, color=TEAL, alpha=0.92, label="Assumed Target RPN")
     ax.axvline(100, color=NAVY, linestyle="--", linewidth=1.2, label="Action Threshold (100)")
     for i, r in fs.iterrows():
         ax.text(r["rpn_before"] + 4, i - 0.19, f"{int(r['rpn_before'])}", va="center", fontsize=6.8, color="#7F1D1D")
@@ -443,7 +443,7 @@ def make_chart_fmea_kingman(fmea_df: pd.DataFrame, king: dict, pl_df: pd.DataFra
     ax = axes[1]
     rho_pct = king["rho_vals"] * 100.0
     ax.plot(rho_pct, king["wq_before"], color=CORAL, linewidth=2.3, label="Baseline (ca=0.85, cs=0.95)")
-    ax.plot(rho_pct, king["wq_after"], color=TEAL, linewidth=2.3, label="Post-SMED/TPM (ca=0.45, cs=0.40)")
+    ax.plot(rho_pct, king["wq_after"], color=TEAL, linewidth=2.3, label="Assumed Target (ca=0.45, cs=0.40)")
     ax.axvline(90, color=NAVY, linestyle="--", linewidth=1.1, label="90% Utilization")
     m = king["metrics"]
     ax.scatter([90, 90], [m["kingman_wq_90pct_before_min"], m["kingman_wq_90pct_after_min"]], color=[CORAL, TEAL], s=50, zorder=5)
@@ -451,7 +451,7 @@ def make_chart_fmea_kingman(fmea_df: pd.DataFrame, king: dict, pl_df: pd.DataFra
     ax.annotate(f"{m['kingman_wq_90pct_after_min']:.1f} min", xy=(90, m["kingman_wq_90pct_after_min"]), xytext=(75, m["kingman_wq_90pct_after_min"] + 1.4), fontsize=8, fontweight="bold", color=TEAL)
     ax.text(
         0.03, 0.94,
-        f"Little's Law WIP = TH × LT\nBefore: {int(m['littles_law_wip_before_units']):,} units\nAfter:  {int(m['littles_law_wip_after_units']):,} units\nWait cut @90% ρ: −{m['kingman_wait_reduction_pct']:.1f}%",
+        f"Little's Law WIP = TH × LT\nBaseline: {int(m['littles_law_wip_before_units']):,} units\nAssumed Target: {int(m['littles_law_wip_after_units']):,} units\nProjected wait cut @90% ρ: −{m['kingman_wait_reduction_pct']:.1f}%",
         transform=ax.transAxes, va="top", fontsize=7.6,
         bbox=dict(boxstyle="round,pad=0.35", facecolor=BG_LIGHT, edgecolor=NAVY, linewidth=0.8),
     )
@@ -487,7 +487,7 @@ def make_chart_fmea_kingman(fmea_df: pd.DataFrame, king: dict, pl_df: pd.DataFra
     ax.set_title("C. Failure-Code Pareto & MTBF / MTTR")
     ax.text(
         0.50, 0.96,
-        f"MTBF: {m['mtbf_before_min']:.0f} → {m['mtbf_after_min']:.0f} min  |  MTTR: {m['mttr_before_min']:.1f} → {m['mttr_after_min']:.0f} min\nMonthly OT: {m['monthly_ot_hours_baseline']:.0f} hr (INR {m['monthly_ot_cost_baseline_lakh']:.2f} L)",
+        f"MTBF: {m['mtbf_before_min']:.0f} → {m['mtbf_after_min']:.0f} min (target) | MTTR: {m['mttr_before_min']:.1f} → {m['mttr_after_min']:.0f} min (target)\nMonthly OT: {m['monthly_ot_hours_baseline']:.0f} hr (INR {m['monthly_ot_cost_baseline_lakh']:.2f} L)",
         transform=ax.transAxes, ha="center", va="top", fontsize=7.4,
         bbox=dict(boxstyle="round,pad=0.32", facecolor=BG_LIGHT, edgecolor=TEAL, linewidth=0.8),
     )

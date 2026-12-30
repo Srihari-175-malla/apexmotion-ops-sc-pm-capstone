@@ -1,7 +1,7 @@
 """
 06_logistics_and_warehouse.py
 -----------------------------
-Module 4 — Logistics, Distribution & Warehouse Excellence (Zero-OR):
+Module 4 — Logistics, Distribution & Warehouse Excellence:
   1. Inbound Milk-Run vs. Direct-Truck Freight Consolidation Savings
   2. Warehouse ABC Slotting Pick-Distance & Dock-to-Stock Reduction
   3. OTIF Root-Cause Waterfall (Baseline ~78% -> Target ~96%)
@@ -239,7 +239,7 @@ def make_chart(otif: dict, freight: dict, slot_df: pd.DataFrame, car_sc: pd.Data
 
     # Panel A: OTIF Root-Cause Recovery Waterfall
     ax = axes[0, 0]
-    labels = ["Baseline\nOTIF", "Fixed FTL\nCalendar\n(Late Cut)", "Winding\nOEE Fix\n(In-Full)", "Packaging\nPoka-Yoke\n(Damage)", "Target\nOTIF"]
+    labels = ["Baseline\nOTIF", "Fixed FTL\n(Assumed\nTarget)", "Winding OEE\n(Assumed\nTarget)", "Pack QC\n(Assumed\nTarget)", "Assumed\nTarget\nOTIF"]
     steps = [otif["baseline_otif_pct"], otif["gain_late_pct"], otif["gain_short_pct"], otif["gain_damage_pct"], otif["target_otif_pct"]]
     bottoms = [0.0]
     heights = [steps[0]]
@@ -276,7 +276,7 @@ def make_chart(otif: dict, freight: dict, slot_df: pd.DataFrame, car_sc: pd.Data
     xg = np.arange(len(grp))
     w = 0.35
     b1 = ax.bar(xg - w / 2, grp["travel_before_m_day"], w, color=SLATE, label="Before (Random Slotting)")
-    b2 = ax.bar(xg + w / 2, grp["travel_after_m_day"], w, color=TEAL, label="After (ABC Golden-Zone)")
+    b2 = ax.bar(xg + w / 2, grp["travel_after_m_day"], w, color=TEAL, label="Assumed Target (ABC Golden-Zone)")
     for bar in b1:
         ax.text(bar.get_x() + bar.get_width() / 2, bar.get_height() + 0.35, f"{bar.get_height():.1f} km", ha="center", fontsize=8)
     for bar in b2:
@@ -314,7 +314,7 @@ def make_chart(otif: dict, freight: dict, slot_df: pd.DataFrame, car_sc: pd.Data
     ax.axvline(175, color=TEAL, linestyle=":", linewidth=1.4, label="Cube-Out Limit = 175 cases")
     ax.text(
         0.02, 0.72,
-        f"Avg Cube Util: {freight['baseline_cube_util_pct']:.1f}% → {freight['target_cube_util_pct']:.0f}%\nAvg Weight Util: {freight['baseline_wt_util_pct']:.1f}% (Cube-Out!)\nRush Surcharge: INR {freight['total_rush_surcharge_lakh']:.1f} L/yr",
+        f"Avg Cube Util: {freight['baseline_cube_util_pct']:.1f}% → {freight['target_cube_util_pct']:.0f}% (assumed target)\nAvg Weight Util: {freight['baseline_wt_util_pct']:.1f}% (Cube-Out!)\nRush Surcharge: INR {freight['total_rush_surcharge_lakh']:.1f} L/yr",
         transform=ax.transAxes, fontsize=7.6, va="top",
         bbox=dict(boxstyle="round,pad=0.35", facecolor=BG_LIGHT, edgecolor=NAVY, linewidth=0.8),
     )

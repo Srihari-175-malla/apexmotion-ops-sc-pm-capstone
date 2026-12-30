@@ -18,6 +18,7 @@
     "wacc_pct": 12.0,
     "annual_recurring_opex_savings_lakh": 124.2,
     "dio_wc_release_lakh": 230.8,
+    "wc_share_realized_in_b_pct": 75.0,
     "status_quo_ot": {
       "capex_lakh": 0.0,
       "cash_flows": [
@@ -54,5 +55,244 @@
       "cum_y3_lakh": -27.1,
       "payback_yrs": null
     }
+  },
+  "sensitivity": {
+    "table_0_to_100": [
+      {
+        "gain_share_pct": 0.0,
+        "availability_pct": 73.8,
+        "performance_pct": 87.99,
+        "quality_pct": 95.0,
+        "oee_pct": 61.69,
+        "good_units_day": 925.3,
+        "annual_opex_saving_lakh": 0.0,
+        "wc_release_100_lakh": 0.0,
+        "wc_realized_75_lakh": 0.0,
+        "capex_lakh": 80.0,
+        "npv_incl_wc_lakh": -80.0,
+        "payback_incl_wc_yrs": null,
+        "npv_ex_wc_lakh": -80.0,
+        "payback_ex_wc_yrs": null
+      },
+      {
+        "gain_share_pct": 25.0,
+        "availability_pct": 77.96,
+        "performance_pct": 89.99,
+        "quality_pct": 95.88,
+        "oee_pct": 67.26,
+        "good_units_day": 1009.0,
+        "annual_opex_saving_lakh": 31.05,
+        "wc_release_100_lakh": 57.7,
+        "wc_realized_75_lakh": 43.3,
+        "capex_lakh": 80.0,
+        "npv_incl_wc_lakh": 24.07,
+        "payback_incl_wc_yrs": 1.63,
+        "npv_ex_wc_lakh": -13.19,
+        "payback_ex_wc_yrs": 2.86
+      },
+      {
+        "gain_share_pct": 50.0,
+        "availability_pct": 82.12,
+        "performance_pct": 91.99,
+        "quality_pct": 96.75,
+        "oee_pct": 73.09,
+        "good_units_day": 1096.4,
+        "annual_opex_saving_lakh": 62.1,
+        "wc_release_100_lakh": 115.4,
+        "wc_realized_75_lakh": 86.6,
+        "capex_lakh": 80.0,
+        "npv_incl_wc_lakh": 128.15,
+        "payback_incl_wc_yrs": 0.78,
+        "npv_ex_wc_lakh": 53.63,
+        "payback_ex_wc_yrs": 1.57
+      },
+      {
+        "gain_share_pct": 75.0,
+        "availability_pct": 86.28,
+        "performance_pct": 94.0,
+        "quality_pct": 97.62,
+        "oee_pct": 79.17,
+        "good_units_day": 1187.6,
+        "annual_opex_saving_lakh": 93.15,
+        "wc_release_100_lakh": 173.1,
+        "wc_realized_75_lakh": 129.8,
+        "capex_lakh": 80.0,
+        "npv_incl_wc_lakh": 232.22,
+        "payback_incl_wc_yrs": 0.52,
+        "npv_ex_wc_lakh": 120.44,
+        "payback_ex_wc_yrs": 1.14
+      },
+      {
+        "gain_share_pct": 100.0,
+        "availability_pct": 90.44,
+        "performance_pct": 96.0,
+        "quality_pct": 98.5,
+        "oee_pct": 85.52,
+        "good_units_day": 1282.8,
+        "annual_opex_saving_lakh": 124.2,
+        "wc_release_100_lakh": 230.8,
+        "wc_realized_75_lakh": 173.1,
+        "capex_lakh": 80.0,
+        "npv_incl_wc_lakh": 336.29,
+        "payback_incl_wc_yrs": 0.39,
+        "npv_ex_wc_lakh": 187.26,
+        "payback_ex_wc_yrs": 0.89
+      }
+    ],
+    "breakeven": {
+      "min_share_1200_uday_pct": 78.3,
+      "oee_at_1200_uday_pct": 80.0,
+      "npv_at_1200_uday_lakh": 245.94,
+      "min_share_npv_pos_incl_wc_pct": 19.2,
+      "oee_at_npv_pos_incl_wc_pct": 65.95,
+      "good_at_npv_pos_incl_wc_uday": 989.3,
+      "min_share_npv_pos_ex_wc_pct": 29.9,
+      "oee_at_npv_pos_ex_wc_pct": 68.39,
+      "good_at_npv_pos_ex_wc_uday": 1025.9
+    }
+  },
+  "fair_capex_tests": {
+    "cases": [
+      {
+        "case_id": "C1_Original_3yr_Asymmetric",
+        "label": "1. Original 3-yr\n(as coded; no WC on C)",
+        "horizon_yrs": 3,
+        "b_cfs": [
+          -80.0,
+          204.82,
+          181.9,
+          124.2
+        ],
+        "c_cfs": [
+          -450.0,
+          31.05,
+          184.56,
+          207.25
+        ],
+        "b_npv_lakh": 336.3,
+        "c_npv_lakh": -127.6,
+        "notes": "Original baseline: excludes WC release from C, no residual value, includes unbacked Y2/Y3 add-ons (+38/+52 L, 1.18x/1.25x)."
+      },
+      {
+        "case_id": "C2_Equal_WC_OpEx_3yr",
+        "label": "2. Equal WC & OpEx\n(3-yr, no add-ons)",
+        "horizon_yrs": 3,
+        "b_cfs": [
+          -80.0,
+          204.82,
+          181.9,
+          124.2
+        ],
+        "c_cfs": [
+          -450.0,
+          31.05,
+          239.6,
+          181.9
+        ],
+        "b_npv_lakh": 336.3,
+        "c_npv_lakh": -101.8,
+        "notes": "Removes arbitrary add-ons; gives C same 75% WC release (delayed 1 yr for 12-mo build). Still no residual value."
+      },
+      {
+        "case_id": "C3_Equal_WC_Res70_3yr",
+        "label": "3. +70% Y3 Residual\n(3-yr, 10-yr line life)",
+        "horizon_yrs": 3,
+        "b_cfs": [
+          -80.0,
+          204.82,
+          181.9,
+          124.2
+        ],
+        "c_cfs": [
+          -450.0,
+          31.05,
+          239.6,
+          496.9
+        ],
+        "b_npv_lakh": 336.3,
+        "c_npv_lakh": 122.4,
+        "notes": "Adds straight-line Year-3 residual on C (7/10 \u00d7 450 L = INR 315 L); B tooling/racking kept at INR 0 residual."
+      },
+      {
+        "case_id": "C4_Equal_WC_5yr_NoRes",
+        "label": "4. 5-yr Horizon\n(Equal WC, no resid.)",
+        "horizon_yrs": 5,
+        "b_cfs": [
+          -80.0,
+          204.82,
+          181.9,
+          124.2,
+          124.2,
+          124.2
+        ],
+        "c_cfs": [
+          -450.0,
+          31.05,
+          239.6,
+          181.9,
+          124.2,
+          124.2
+        ],
+        "b_npv_lakh": 485.7,
+        "c_npv_lakh": 47.6,
+        "notes": "Extends evaluation to 5 years with equal recurring OpEx & 75% WC release; no residual credit on either option."
+      },
+      {
+        "case_id": "C5_Equal_WC_5yr_Res50",
+        "label": "5. 5-yr + 50% Resid.\n(C 5/10 life left)",
+        "horizon_yrs": 5,
+        "b_cfs": [
+          -80.0,
+          204.82,
+          181.9,
+          124.2,
+          124.2,
+          124.2
+        ],
+        "c_cfs": [
+          -450.0,
+          31.05,
+          239.6,
+          181.9,
+          124.2,
+          349.2
+        ],
+        "b_npv_lakh": 485.7,
+        "c_npv_lakh": 175.3,
+        "notes": "5-year horizon plus straight-line residual on C (5/10 \u00d7 450 L = INR 225 L); B kept at INR 0 residual."
+      },
+      {
+        "case_id": "C6_OrigUpside_EqWC_Res70",
+        "label": "6. Orig Upside +\nEq WC + 70% Resid.",
+        "horizon_yrs": 3,
+        "b_cfs": [
+          -80.0,
+          204.82,
+          181.9,
+          124.2
+        ],
+        "c_cfs": [
+          -450.0,
+          31.05,
+          299.96,
+          579.95
+        ],
+        "b_npv_lakh": 336.3,
+        "c_npv_lakh": 229.6,
+        "notes": "Most favorable test for C: keeps original 1.18x/+38 L & 1.25x/+52 L upside AND adds equal WC release + INR 315 L residual."
+      }
+    ],
+    "breakeven_extra_margin_lakh_yr": {
+      "c_3yr_eq_wc_y2_y3": 290.3,
+      "c_5yr_no_res_y2_y5": 161.5,
+      "c_5yr_res50_y2_y5": 114.5
+    },
+    "option_c_assumption_audit": [
+      "Pre-tax, unlevered cash flows (@12% WACC); depreciation and tax shields excluded consistently across A, B, and C.",
+      "Original Year-1 ramp = 25% of OpEx savings (assumes 12-month build/commissioning vs. 16-week build on Option B).",
+      "Original Year-2 = 1.18x OpEx + INR 38.0 L; Year-3 = 1.25x OpEx + INR 52.0 L (typed-in add-ons without demand model backing).",
+      "Original 3-year model omitted Working Capital release (INR 230.8 L) from Option C while crediting 75% (INR 173.1 L) to Option B.",
+      "Original 3-year model charged 100% of INR 450 L upfront with zero residual value despite typical ~10-year equipment life."
+    ]
   }
 }

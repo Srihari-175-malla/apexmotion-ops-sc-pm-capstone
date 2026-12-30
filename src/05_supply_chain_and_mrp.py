@@ -1,7 +1,7 @@
 """
 05_supply_chain_and_mrp.py
 --------------------------
-Module 3 — Supply Chain Analytics & Materials Planning (Zero-OR):
+Module 3 — Supply Chain Analytics & Materials Planning:
   1. 9-box ABC-XYZ Segmentation (Annual Consumption Value x Demand CV)
   2. Forecast Accuracy: WAPE vs. MAPE distortion trap, Bias %, Tracking Signal
   3. Bullwhip Variance Ratio (POS -> Distributor -> RDC -> Plant Build Orders)
@@ -460,7 +460,7 @@ def main() -> None:
     print(
         f"[SC]   WAPE={port_wape:.1f}% vs MAPE={port_mape:.1f}% | "
         f"Bullwhip Plant/POS={summary['bullwhip_avg_ratios']['plant']:.2f}x | "
-        f"C2C {c2c['c2c_before_days']:.0f}d->{c2c['c2c_after_days']:.0f}d (Cash unlocked: INR {c2c['dio_cash_released_inr_lakh']:.1f} L)"
+        f"C2C {c2c['c2c_before_days']:.0f}d->{c2c['c2c_after_days']:.0f}d (assumed target; projected cash release: INR {c2c['dio_cash_released_inr_lakh']:.1f} L)"
     )
 
 

@@ -1,0 +1,7 @@
+case_id,horizon_yrs,b_npv_lakh,c_npv_lakh,spread_b_minus_c_lakh,notes
+C1_Original_3yr_Asymmetric,3,336.3,-127.6,463.9,"Original baseline: excludes WC release from C, no residual value, includes unbacked Y2/Y3 add-ons (+38/+52 L, 1.18x/1.25x)."
+C2_Equal_WC_OpEx_3yr,3,336.3,-101.8,438.1,Removes arbitrary add-ons; gives C same 75% WC release (delayed 1 yr for 12-mo build). Still no residual value.
+C3_Equal_WC_Res70_3yr,3,336.3,122.4,213.9,Adds straight-line Year-3 residual on C (7/10 × 450 L = INR 315 L); B tooling/racking kept at INR 0 residual.
+C4_Equal_WC_5yr_NoRes,5,485.7,47.6,438.1,Extends evaluation to 5 years with equal recurring OpEx & 75% WC release; no residual credit on either option.
+C5_Equal_WC_5yr_Res50,5,485.7,175.3,310.4,5-year horizon plus straight-line residual on C (5/10 × 450 L = INR 225 L); B kept at INR 0 residual.
+C6_OrigUpside_EqWC_Res70,3,336.3,229.6,106.7,Most favorable test for C: keeps original 1.18x/+38 L & 1.25x/+52 L upside AND adds equal WC release + INR 315 L residual.
