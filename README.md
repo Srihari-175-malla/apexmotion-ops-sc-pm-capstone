@@ -127,7 +127,7 @@ python src/run_all.py
 | **Logistics & Warehouse** | [src/06_logistics_and_warehouse.py](src/06_logistics_and_warehouse.py), Excel `Logistics_OTIF_Freight` | OTIF `79.4% → 95.7%` *(assumed target recovery shares)*; Outbound cube util `68.7% → 89%` *(assumed target; cube-out @ `175` cases, PTL break-even `128` cases)*; ABC pick travel `25.6 → 14.9 km/day` *(assumed target)*; Pune milk-run projects `INR 28.86 L/yr` savings *(assumed loop cost)* |
 | **Project PMO (16-Wk Plan)** | [src/07_project_planning_pmo.py](src/07_project_planning_pmo.py), Excel `Project_CPM_PERT` & `Project_EVM_Risks` | 18-task DAG CPM `16.0 wk`; PERT `16.55 wk` (`σ = 0.576`, `P(≤16w) = 17.0%`); greedy crashing `16 → 14 wk` (`+INR 2.6 L`); float-based leveling peak `11 → 9` tech; Wk-8 EVM (`BAC 80.0 L`): `SPI 0.892`, `CPI 0.949`, `EAC INR 84.28 L`, `TCPI 1.133` |
 | **SQL KPI Layer** | [sql/01_ops_sc_logistics_kpis.sql](sql/01_ops_sc_logistics_kpis.sql), [src/02_sql_kpi_layer.py](src/02_sql_kpi_layer.py) | 7 SQLite CTE/window-function queries → `outputs/results/sql_*.csv` |
-| **Governance & Prep Docs** | [docs/EXECUTIVE_PLAYBOOK.md](docs/EXECUTIVE_PLAYBOOK.md), [docs/INTERVIEW_DEFENSE_NOTES.md](docs/INTERVIEW_DEFENSE_NOTES.md) | 2-page exec brief, SQDCM board, RACI, 30-60-90 rollout & role-by-role formula notes |
+| **Governance & Prep Docs** | [docs/EXECUTIVE_PLAYBOOK.md](docs/EXECUTIVE_PLAYBOOK.md) | 2-page exec brief, SQDCM board, RACI, 30-60-90 rollout |
 
 ### Additional Charts (300 DPI)
 
